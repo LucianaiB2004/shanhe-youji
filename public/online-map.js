@@ -339,7 +339,9 @@ export async function createScene(config, onDrag, onSelect) {
   function fit(visible) {
     if (mapBeacons.length && hasViewportSize()) {
       const targets = visible.map((i) => mapBeacons[i]).filter(Boolean);
-      if (targets.length) map.setFitView(targets, false, [140, 64, 68, 96], 11);
+      const { width, height } = map.getSize();
+      const avoid = height < 420 || width < 520 ? [58, 36, 36, 46] : [140, 64, 68, 96];
+      if (targets.length) map.setFitView(targets, false, avoid, 11);
     }
   }
 
