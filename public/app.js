@@ -7,9 +7,9 @@ let chapterIdx = 0;
 let eventIdx = 0;
 let phaseFilter = 'ALL';
 let rhythm = 'uniform';
-let currentLens = 'paper';
+let currentLens = 'street';
 let showRadarRing = true;
-let isPitched = true;
+let isPitched = false;
 let showBenchmarkOverlay = true;
 let deckCollapsed = false;
 
@@ -146,10 +146,11 @@ async function applyTerrainLens(lensName) {
     btn.classList.toggle('is-active', btn.dataset.setLens === lensName);
     btn.setAttribute('aria-pressed', String(btn.dataset.setLens === lensName));
   });
-  if (lensName === 'paper' || !RUNTIME_CFG.key || (lensName === 'cosmos' && vectorMode)) {
+  if (!RUNTIME_CFG.key) {
     stopDroneOrbit();
     locaContainer?.animate.stop();
-    activateVectorWorld(lensName === 'cosmos' ? '夜读图 · GCJ-02' : '路线图 · GCJ-02');
+    await ensurePaperAtlas();
+    activateVectorWorld(lensName === 'cosmos' ? '夜读备用图 · 需配置高德 JSAPI Key' : '备用底图 · 需配置高德 JSAPI Key');
     return;
   }
   if (reader.hidden) return;
@@ -160,8 +161,9 @@ async function applyTerrainLens(lensName) {
   } catch {
     onlineLoad = null;
     if (currentLens === lensName) {
-      applyTerrainLens('paper');
-      hudEngineTag.textContent = '在线底图未就绪 · 路线图';
+      stopDroneOrbit();
+      await ensurePaperAtlas();
+      activateVectorWorld('在线底图未就绪 · 备用视图');
     }
     return;
   }
@@ -195,8 +197,9 @@ async function applyTerrainLens(lensName) {
       sync3DSceneHighlight(false);
     }
   } catch {
-    applyTerrainLens('paper');
-    hudEngineTag.textContent = '在线底图未就绪 · 路线图';
+    stopDroneOrbit();
+    await ensurePaperAtlas();
+    activateVectorWorld('在线底图未就绪 · 备用视图');
   }
 }
 
@@ -356,6 +359,17 @@ const resumeButton = document.getElementById('enterDirectBtn');
 const fullscreen = document.getElementById('fullscreenBtn');
 const appreciate = document.getElementById('appreciateBtn');
 
+async function ensurePaperAtlas() {
+  if (!paper) {
+    const { createPaperAtlas } = await import('./paper-map.js');
+    paper ??= createPaperAtlas({
+      reader, atlasPanel, atlasSvg, escapeHtml, syncReferenceMarker,
+      state: () => ({ chapter: ch(), eventIdx, visible: visibleStationIndices() }),
+      onSelect: (i) => { haltPlayback(); jumpToStation(i); },
+    });
+  }
+}
+
 async function openBook(index, station = 0) {
   overtureVeil.hidden = true;
   reader.hidden = false;
@@ -364,19 +378,11 @@ async function openBook(index, station = 0) {
     selectHoloTab(holoTabs[0]);
     switchChapter(index, station);
   }
-  if (vectorMode) {
-    if (!paper) {
-      const { createPaperAtlas } = await import('./paper-map.js');
-      paper ??= createPaperAtlas({
-        reader, atlasPanel, atlasSvg, escapeHtml, syncReferenceMarker,
-        state: () => ({ chapter: ch(), eventIdx, visible: visibleStationIndices() }),
-        onSelect: (i) => { haltPlayback(); jumpToStation(i); },
-      });
-    }
+  if (RUNTIME_CFG.key) {
+    applyTerrainLens(currentLens);
+  } else {
+    await ensurePaperAtlas();
     drawVectorWorld();
-  } else if (index == null) {
-    map?.resize();
-    locaContainer?.animate.start();
   }
   if (reader.hidden) return;
   document.getElementById('reopenOvertureBtn').focus({ preventScroll: true });
@@ -1054,13 +1060,15 @@ async function boot() {
   coverErrorEl.hidden = true;
   APP_DATA = await fetchChaptersWithRetry();
   coverErrorEl.hidden = true;
-  activateVectorWorld("路线图 · GCJ-02");
+  if (RUNTIME_CFG.key) {
+    hudEngineTag.textContent = '准备载入高德底图…';
+    setMapControls();
+  } else {
+    activateVectorWorld('备用底图 · 需配置高德 JSAPI Key');
+  }
   new ResizeObserver(() => {
     if (!reader.hidden) updateConstellationPositions();
   }).observe(document.querySelector('.rail-window'));
-  const streetBtn = document.querySelector('[data-set-lens="street"]');
-  const satellite = document.querySelector('[data-set-lens="satellite"]');
-  streetBtn.hidden = satellite.hidden = !RUNTIME_CFG.key;
   updateMedalHud();
   renderOvertureCards();
   appreciate.disabled = false;

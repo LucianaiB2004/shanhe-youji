@@ -66,11 +66,11 @@ def verify_gallery_and_timeline(page, chapters):
     uniform_second = float(find('.star-stop').nth(1).evaluate('e => parseFloat(e.style.left)'))
     assert abs(uniform_second - (100 / (len(chapters[0]['events']) - 1))) < 1e-4
 
-    # Toggle night reading mode and back to paper.
+    # Toggle night reading mode and back to street.
     find('[data-set-lens="cosmos"]').click()
     expect(find('html')).to_have_attribute('data-lens', 'cosmos')
-    find('[data-set-lens="paper"]').click()
-    expect(find('html')).to_have_attribute('data-lens', 'paper')
+    find('[data-set-lens="street"]').click()
+    expect(find('html')).to_have_attribute('data-lens', 'street')
     find('#reopenOvertureBtn').click()
 
 
