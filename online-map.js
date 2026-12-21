@@ -105,7 +105,7 @@ async function loadMap(config, onDrag) {
   const map = new AMapRef.Map('amapWorld', {
     center: [111.5, 32.2],
     zoom: 5.2,
-    pitch: 45,
+    pitch: 0,
     rotation: 0,
     viewMode: '3D',
     dragEnable: true,
@@ -136,6 +136,10 @@ async function loadMap(config, onDrag) {
     map.addControl(new AMapRef.Scale({ position: { left: '16px', bottom: '36px' } }));
     map.addControl(new AMapRef.ToolBar({ position: { right: '22px', bottom: '46px' } }));
     map.on('dragstart', onDrag);
+    const worldEl = document.getElementById('amapWorld');
+    const syncZoomClass = () => worldEl.classList.toggle('amap-zoomed', map.getZoom() >= 7.5);
+    map.on('zoomend', syncZoomClass);
+    syncZoomClass();
     const base = { AMapRef, map, streetLayer, satelliteLayer, roadNetLayer };
 
     let locaContainer;
@@ -293,13 +297,17 @@ export async function createScene(config, onDrag, onSelect) {
       const number = document.createElement('span');
       number.className = 'star-beacon__idx';
       number.textContent = String(idx + 1).padStart(2, '0');
-      btn.append(number, item.ancientPlace);
+      const label = document.createElement('span');
+      label.className = 'star-beacon__name';
+      label.textContent = item.ancientPlace;
+      btn.setAttribute('aria-label', `${item.yearLabel} · ${item.ancientPlace}`);
+      btn.append(number, label);
       const marker = new AMapRef.Marker({
         position: item.coordinates,
         anchor: 'center',
         content: btn,
         title: `${item.yearLabel} · ${item.ancientPlace}`,
-        zIndex: 120 + idx,
+        zIndex: idx === eventIdx ? 240 : 120 + idx,
       });
       marker.setMap(map);
       marker.on('click', () => onSelect(idx));
@@ -321,7 +329,7 @@ export async function createScene(config, onDrag, onSelect) {
     travelerMarker = new AMapRef.Marker({
       position: currCh.events[eventIdx].coordinates,
       anchor: 'bottom-center',
-      offset: new AMapRef.Pixel(0, -16),
+      offset: new AMapRef.Pixel(0, -24),
       content: travelerEl,
       zIndex: 260,
     });
@@ -331,7 +339,7 @@ export async function createScene(config, onDrag, onSelect) {
   function fit(visible) {
     if (mapBeacons.length && hasViewportSize()) {
       const targets = visible.map((i) => mapBeacons[i]).filter(Boolean);
-      if (targets.length) map.setFitView(targets, false, [64, 64, 68, 68], 11);
+      if (targets.length) map.setFitView(targets, false, [140, 64, 68, 96], 11);
     }
   }
 
@@ -409,8 +417,11 @@ export async function createScene(config, onDrag, onSelect) {
       visible.includes(idx) ? m.show() : m.hide();
       const el = m.getContent();
       if (el?.classList) {
-        el.classList.toggle('is-active', idx === eventIdx);
-        el.classList.toggle('is-reference', idx === referenceIdx && idx !== eventIdx);
+        const active = idx === eventIdx;
+        const ref = idx === referenceIdx && !active;
+        el.classList.toggle('is-active', active);
+        el.classList.toggle('is-reference', ref);
+        m.setzIndex?.(active ? 240 : ref ? 220 : 120 + idx);
       }
     });
 

@@ -286,20 +286,43 @@ html:is([data-lens="satellite"], [data-lens="cosmos"]) #amapWorld { background: 
 .map-legend, #hudWeatherReadout {
   position: absolute;
   z-index: 2;
-  bottom: 13px;
   pointer-events: none;
   font-size: 13px;
   display: flex;
   gap: 14px;
-  color: #374e42;
+  color: #1f3b31;
+  background: #fffdf6e6;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid #c6bea7a8;
+  box-shadow: 0 2px 6px #182b2412;
 }
-.map-legend { left: 110px; }
-#hudWeatherReadout { right: 22px; }
-html:not([data-lens="paper"]) :is(.map-legend, #hudWeatherReadout) { color: #fffdf6; background: #17312ce6; padding: 2px 7px; }
-.star-beacon { padding: 6px 9px; color: var(--leaf); border: 1px solid #fbefd69c; background: var(--jade); white-space: nowrap; border-radius: 3px; box-shadow: 0 2px 6px #11221d45; }
-.star-beacon.is-active { background: var(--gold); }
+.map-legend { top: 68px; left: 22px; }
+#hudWeatherReadout { right: 22px; bottom: 13px; }
+html:is([data-lens="satellite"], [data-lens="cosmos"]) :is(.map-legend, #hudWeatherReadout) { color: #fffdf6; background: #142c27e8; border-color: #f0dfae3d; }
+.star-beacon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  color: var(--leaf);
+  border: 1.5px solid #fff6e0d4;
+  background: #1b4d40e8;
+  white-space: nowrap;
+  border-radius: 999px;
+  box-shadow: 0 3px 9px #0e1e1952;
+  font-size: 13px;
+  line-height: 1;
+}
+.star-beacon__name { display: none; }
+#amapWorld.amap-zoomed .star-beacon__name,
+.star-beacon:is(.is-active, .is-reference, :hover, :focus-visible) .star-beacon__name { display: inline; }
+.star-beacon:is(.is-active, .is-reference, :hover, :focus-visible) { padding: 0 11px 0 8px; }
+.star-beacon.is-active { background: var(--gold); border-color: #ffe8c2; }
 .star-beacon.is-reference { background: #18352f; border-color: #addbc3; }
-.star-beacon__idx { margin-right: 6px; }
+.star-beacon__idx { font-variant-numeric: tabular-nums; font-weight: 700; }
 .traveler-avatar {
   position: relative;
   display: inline-flex;
@@ -681,7 +704,7 @@ html[data-lens="cosmos"] .atlas-geography::after { filter: invert(.94) hue-rotat
   .orb-btn { height: 30px; width: 31px; }
   .atlas-map-tools { right: 10px; bottom: 10px; gap: 7px; }
   .atlas-north, .atlas-degree, .atlas-water-name { display: none; }
-  .map-legend { left: 112px; bottom: 10px; gap: 9px; font-size: 13px; }
+  .map-legend { top: 44px; left: 9px; gap: 9px; font-size: 13px; padding: 2px 7px; }
   .map-legend span:first-child { display: none; }
   .holo-deck { border-top: 1px solid var(--rule); border-right: none; }
   .deck-cinema__media img { max-height: 28dvh; }
