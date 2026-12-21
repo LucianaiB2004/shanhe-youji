@@ -1,0 +1,14 @@
+.env
+.env.*
+.cache/
+node_modules/
+__pycache__/
+*.log
+*.tmp
+*.pem
+*.key
+*.pfx
+*.local.*
+dist/
+coverage/
+.DS_Store

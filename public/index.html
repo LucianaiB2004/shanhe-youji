@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN" data-lens="paper" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6efdc">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>山河有迹 · 知史识地 | 你的历史是高德AI教的吗？怎么这么好</title>
+  <meta name="description" content="沿刘备与苏轼的足迹走过十三站，读史料、看水系、对照古今行程，用高德地图规划研学。">
+  <link rel="icon" href="./assets/brand/seal-64.png">
+  <link rel="preload" as="font" type="font/ttf" href="./assets/brand/atlas-title.ttf" crossorigin>
+  <link rel="preload" as="image" href="./assets/brand/portraits.webp">
+  <link rel="preload" as="fetch" href="./data/chapters.json" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <section class="overture" id="overtureVeil" aria-labelledby="overtureHeadline">
+    <picture class="overture__scroll">
+      <source media="(max-width: 700px)" srcset="./assets/media/overture-shanshui-960.webp">
+      <img src="./assets/media/overture-shanshui-1536.webp" width="1536" height="1024" alt="青绿山水间，旅人沿山径走向临江亭阁" fetchpriority="high">
+    </picture>
+    <header class="cover-head">
+      <div class="brand"><img src="./assets/brand/seal-96.webp" width="42" height="42" alt=""><span>知史识地</span></div>
+      <nav aria-label="阅读工具">
+        <button type="button" id="showGuide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>读图指南</button>
+        <button type="button" id="fullscreenBtn" aria-label="全屏阅读" title="全屏阅读"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg></button>
+      </nav>
+    </header>
+    <div class="cover-copy">
+      <div class="cover-kicker">历史人物行迹图</div>
+      <h1 id="overtureHeadline">山河有迹<span aria-hidden="true">古今</span></h1>
+      <p>循着人物的足迹，读懂课本里的山河。</p>
+      <div id="overtureRouteCards" role="group" aria-label="选择人物，翻开图册"></div>
+      <p id="coverError" role="alert" hidden>图册加载失败，请刷新重试。</p>
+    </div>
+    <footer class="cover-foot">
+      <span>两卷十三站 · 地点与路线来自高德开放平台</span>
+      <button id="enterDirectBtn" type="button" hidden>继续阅读 →</button>
+      <button id="appreciateBtn" type="button" disabled aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l6-6 5 5 3-3 4 4M15 9h.1"/></svg><span>赏画 · 全图册</span></button>
+    </footer>
+  </section>
+  <dialog id="guide" aria-labelledby="guideTitle" closedby="any">
+    <form method="dialog" class="modal-holo">
+      <div class="modal-holo__head"><h2 id="guideTitle">读图指南</h2><button class="micro-pill">关闭</button></div>
+      <p>选一卷，点地图或年表逐站阅读。选「按年代」看各站相隔多少年。播放时可开关语音，也可以只看一个阶段。</p>
+      <p><strong>赏画</strong>　从封面或正文插画打开图册，滑动或按左右键翻页。按 Esc 返回原处。</p>
+      <p><strong>读故事</strong>　核对文献，完成随堂测。连线仅示先后，古行时间按假设日行速度估算。</p>
+      <p><strong>看周边</strong>　对照两站一公里内的分类检索数。数量不能推算客流。</p>
+      <p><strong>去研学</strong>　查看今日参访点，或用高德地图扫码打开全卷。</p>
+      <details><summary>制图题记</summary><p>2026 高德空间智能开发者大赛 · V2 图师独立应用</p>
+        <p>两卷收录 27 条文献引用。13 个参访点、65 组周边检索和 11 段驾车路线来自高德开放平台。纸本参照 Natural Earth 现代地形与水系，坐标为 GCJ-02。插画为艺术演绎。</p>
+        <p>本地可选高德 JS API 2.0 和 Loca 三维地图。点击左上山河印可回封面续读。</p></details>
+    </form>
+  </dialog>
+  <div id="reader" hidden>
+  <a class="skip-link" href="#storyDeck">跳至本站故事</a>
+  <header class="hud-compass">
+    <button class="brand" type="button" id="reopenOvertureBtn" title="返回封面" aria-label="知史识地，返回封面"><img src="./assets/brand/seal-96.webp" width="42" height="42" alt=""><span>知史识地</span></button>
+    <nav class="chapter-glider" id="chapterGlider" aria-label="切换人物"></nav>
+    <div class="reader-actions">
+      <button type="button" id="medalOrb" title="前往随堂一问"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v17l-7-4-7 4V4Zm4 6 2 2 4-4"/></svg><span>随堂测</span><b id="medalCountText"></b></button>
+      <button type="button" id="openQianyuModalBtn" title="导入高德千舆数据"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>千舆导入</span></button>
+    </div>
+  </header>
+  <section class="world-stage" aria-label="人物行迹图">
+    <div id="amapWorld" role="application" aria-label="高德地图"></div>
+    <div id="vectorWorldFallback" class="vector-world">
+      <svg id="vectorWorldSvg"></svg>
+    </div>
+    <aside class="hud-lenses" aria-label="地图模式与工具">
+    <div class="lens-switcher" role="group" aria-label="底图模式">
+      <button type="button" class="lens-btn is-active" aria-pressed="true" data-set-lens="paper" title="纸本地形与水系">纸本</button>
+      <button type="button" class="lens-btn" data-set-lens="street" hidden title="高德街道地图"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.8 3.6 6 2l4 1.6L14.2 2v10.4L10 14l-4-1.6-4.2 1.6V3.6Zm4.2-1.6v10.4m4-8.8v10.4" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><span>街道</span></button>
+      <button type="button" class="lens-btn" data-set-lens="satellite" hidden title="高德卫星影像"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.8 12.5 6 6.2l3.2 4.1 2.3-2.8 2.7 5H1.8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>卫星</span></button>
+      <button type="button" class="lens-btn" data-set-lens="cosmos" title="夜读模式"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg><span>夜读</span></button>
+    </div>
+    <div class="camera-orb-group" role="group" aria-label="地图工具">
+      <button type="button" class="orb-btn" id="orbitCameraBtn" aria-pressed="false" title="360° 无人机低空环绕巡航"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true"><ellipse cx="9" cy="9" rx="7" ry="3.4" stroke="currentColor" stroke-width="1.35"/><path d="M12.5 6.2 14.5 8.5 11.8 9.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/></svg><span class="orb-tooltip">360° 环绕航拍</span></button>
+      <button type="button" class="orb-btn" id="radarRingBtn" aria-pressed="true" title="开关 1000m 地点范围"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6.8" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.5 2"/><circle cx="9" cy="9" r="3.4" stroke="currentColor" stroke-width="1.2"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/></svg><span class="orb-tooltip">1km 空间雷达</span></button>
+      <button type="button" class="orb-btn" id="pitchToggleBtn" aria-pressed="true" title="切换 52° 三维俯仰与正射俯视"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 13.5 6.5 5.5h5l4 8H2.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 9.5h8" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 2"/></svg><span class="orb-tooltip">三维俯仰倾角</span></button>
+      <button type="button" class="orb-btn" id="fitChinaBtn" title="查看全程"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 6.5V3h3.5M11.5 3H15v3.5M15 11.5V15h-3.5M6.5 15H3v-3.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg><span class="orb-tooltip">查看全程</span></button>
+      <button type="button" class="orb-btn" id="collapseDeckBtn" aria-pressed="false" title="收起或打开故事页"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M10 3v12" stroke="currentColor" stroke-width="1.3"/></svg><span class="orb-tooltip">收放故事页</span></button>
+    </div>
+    </aside>
+    <div class="map-legend"><span id="hudEngineTag" role="status"></span><span>连线仅示先后</span><span id="hudCoordReadout"></span></div>
+    <span id="hudWeatherReadout"></span>
+  </section>
+  <main id="storyDeck" class="holo-deck" tabindex="-1" aria-label="本站故事与实地研学">
+    <div class="holo-deck__scroll" id="deckScroller">
+      <div class="deck-cinema" id="deckCinemaFrame">
+        <button class="deck-cinema__media" id="deckMediaBox" type="button" aria-label="查看本站完整插画" aria-haspopup="dialog"></button>
+        <div class="deck-cinema__overlay">
+          <div class="deck-cinema__badges">
+            <span class="era-seal" id="deckEraBadge"></span>
+            <span class="poi-grade" id="deckPoiGrade"></span>
+            <button type="button" class="view-art" aria-haspopup="dialog">看原画</button>
+          </div>
+          <h2 class="deck-cinema__title" id="deckStationTitle" tabindex="-1"></h2>
+          <div class="deck-cinema__dualplace" id="deckDualPlace"></div>
+        </div>
+      </div>
+
+      <div class="collision-gauge" id="collisionGauge" aria-label="站间行程对照"></div>
+
+      <div class="holo-tabs" role="tablist" aria-label="本站内容">
+        <button type="button" role="tab" id="htab-story" aria-selected="true" focusgroupstart>读故事</button>
+        <button type="button" role="tab" tabindex="-1" id="htab-radar" aria-selected="false">看周边</button>
+        <button type="button" role="tab" tabindex="-1" id="htab-depart" aria-selected="false">去研学</button>
+      </div>
+
+      <p class="anchor-note" id="anchorNote" hidden></p>
+      <div class="holo-panels">
+        <div role="tabpanel" id="hpanel-story" aria-labelledby="htab-story" tabindex="0">
+          <div class="holo-panel-inner">
+            <section class="deck-section" aria-labelledby="sec-geothesis">
+              <div class="sec-head"><span class="sec-kicker" id="sec-geothesis">地理线索</span><span class="sec-sub" id="chapterShortRef"></span></div>
+              <p class="deck-prose" id="deckGeoThesis"></p>
+            </section>
+            <section class="deck-section" aria-labelledby="sec-chronicle">
+              <div class="sec-head"><span class="sec-kicker" id="sec-chronicle">文献与故事</span><span class="sec-meta"><button type="button" class="inline-voice-btn" id="inlineVoiceBtn" aria-pressed="false">听讲解</button><span class="sec-sub" id="deckConfidence"></span></span></div>
+              <p class="deck-prose deck-prose--muted" id="deckHistRecord"></p>
+              <div class="cite-row" id="deckCitations"></div>
+            </section>
+            <section class="deck-section challenge-card" aria-labelledby="sec-challenge">
+              <div class="sec-head"><span class="sec-kicker" id="sec-challenge">随堂一问</span><span class="challenge-state" id="challengeStateText" role="status">选择答案</span></div>
+              <p class="challenge-q" id="challengeQuestion"></p>
+              <div class="challenge-opts" id="challengeOptions"></div>
+              <div class="challenge-exp" id="challengeExplain" role="status" hidden></div>
+            </section>
+            <details class="chapter-overview-drawer"><summary>本卷导读与课文</summary><p id="drawerEditorialLead"></p><div class="textbook-tags" id="drawerTextbooks"></div></details>
+          </div>
+        </div>
+        <div role="tabpanel" id="hpanel-radar" aria-labelledby="htab-radar" hidden="until-found">
+          <div class="holo-panel-inner">
+            <section class="deck-section" aria-labelledby="sec-pentagon">
+              <div class="sec-head"><span class="sec-kicker" id="sec-pentagon">一公里内的配套</span><button type="button" class="compare-toggle" id="toggleBenchmarkBtn" aria-pressed="true">对比站点</button></div>
+              <div id="compareStations" class="compare-stations" role="group" aria-label="选择对照站"></div>
+              <p id="compareInsight" class="compare-insight" aria-live="polite"></p>
+              <div class="radar-legend" id="radarLegendRow"></div>
+              <div class="precision-bars" id="precisionMeterRows"></div>
+              <p class="method-note" id="snapshotDate"></p>
+            </section>
+            <section class="deck-section qianyu-holo-box" tabindex="-1" aria-labelledby="sec-qianyu-slot">
+              <div class="sec-head"><span class="sec-kicker" id="sec-qianyu-slot">高德千舆</span><span class="sec-sub" id="qianyuSlotState"></span></div>
+              <div id="qianyuHoloContent"></div>
+            </section>
+            <section class="deck-section" aria-labelledby="sec-top-pois">
+              <div class="sec-head"><span class="sec-kicker" id="sec-top-pois">附近地点</span><span class="sec-sub" id="diningMetricNote"></span></div>
+              <div class="poi-list" id="nearbyAnchorList"></div>
+            </section>
+          </div>
+        </div>
+        <div role="tabpanel" id="hpanel-depart" aria-labelledby="htab-depart" hidden="until-found">
+          <div class="holo-panel-inner">
+            <section class="deck-section" aria-labelledby="sec-wia-qr">
+              <div class="sec-head"><span class="sec-kicker" id="sec-wia-qr">用高德地图打开全卷</span><span class="sec-sub">整卷路线</span></div>
+              <div class="depart-qr-card" id="departQrCard"></div>
+            </section>
+            <section class="deck-section" aria-labelledby="sec-instant-go">
+              <div class="sec-head"><span class="sec-kicker" id="sec-instant-go">前往本站参访点</span></div>
+              <div class="dispatch-grid" id="dispatchActionGrid"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="chronos-bar" aria-label="人物时间轴">
+    <div class="chronos-bar__top">
+      <div class="chronos-transport">
+        <button type="button" class="play-orb" id="playAstrolabeBtn" aria-label="逐站播放"><svg aria-hidden="true" class="play-orb__ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19.5" stroke="currentColor" stroke-opacity="0.2" stroke-width="1.5" fill="none"/><circle id="playProgressCircle" cx="22" cy="22" r="19.5" stroke-width="2" fill="none" stroke-dasharray="122.5" stroke-dashoffset="122.5" stroke-linecap="round"/></svg><span class="play-orb__icon" id="playOrbGlyph"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3.5 2.3 11.2 7l-7.7 4.7V2.3Z" fill="currentColor"/></svg></span></button>
+        <button type="button" class="micro-pill" id="prevStationBtn" aria-label="上一站"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 3 5 7l4.5 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="micro-pill" id="nextStationBtn" aria-label="下一站"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M4.5 3 9 7l-4.5 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+
+      <div class="segmented-switch" role="group" aria-label="时间轴比例">
+        <button type="button" data-rhythm="uniform" aria-pressed="true">等距</button>
+        <button type="button" data-rhythm="chronological" aria-pressed="false" title="按年差排列和播放">按年代</button>
+      </div>
+      <button type="button" class="voice-pill" id="voiceNarrateBtn" aria-pressed="false" title="语音朗读本站文献与故事"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.2 6.2h2.6L8.6 3v10L4.8 9.8H2.2V6.2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M10.8 5.5a3.8 3.8 0 0 1 0 5m2-7a6.6 6.6 0 0 1 0 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span id="voiceBtnText">语音讲解</span></button>
+
+      <div class="phase-pills" id="phasePillsBar" role="group" aria-label="历史阶段筛选"></div>
+
+      <div class="chronos-now" id="chronosNowLabel"></div>
+    </div>
+
+    <div class="rail-window"><div class="constellation-rail" id="constellationRail" role="navigation" aria-label="按年份选站">
+      <div class="constellation-line" aria-hidden="true"></div>
+      <div class="constellation-progress" id="constellationProgress" aria-hidden="true"></div>
+      <div class="constellation-nodes" id="constellationNodes"></div></div>
+    </div>
+  </footer>
+
+  </div>
+
+  <dialog id="qianyuModal" closedby="any" aria-labelledby="qianyuModalTitle">
+    <div class="modal-holo">
+      <div class="modal-holo__head"><div><span class="sec-kicker">研学工具</span><h2 id="qianyuModalTitle">导入高德千舆数据</h2></div><button type="button" class="micro-pill" id="closeQianyuModalBtn">关闭</button></div>
+      <p class="modal-holo__desc">把本卷提问复制到高德千舆，再粘贴返回的 JSON。导入结果仅保存在当前浏览器。示例只用于体验。</p>
+      <div class="modal-field"><div class="modal-field__bar"><label for="qianyuPromptBox">本卷提问</label><button type="button" class="compare-toggle" id="copyQianyuPromptBtn">复制提问</button></div><textarea id="qianyuPromptBox" class="holo-textarea" rows="5" readonly></textarea></div>
+      <div class="modal-field"><div class="modal-field__bar"><label for="qianyuPasteBox">返回的 JSON</label><div style="display:flex;gap:8px"><button type="button" class="compare-toggle" id="fillDemoQianyuBtn">填入示例</button><button type="button" class="compare-toggle" id="clearQianyuBtn">清除导入</button></div></div><textarea id="qianyuPasteBox" class="holo-textarea" rows="5" placeholder='粘贴以站点 ID 为键的 JSON 对象'></textarea></div>
+      <div class="modal-holo__foot"><span id="qianyuModalStatus" class="mono" role="status"></span><button type="button" class="cta-gold" id="injectQianyuBtn">导入并查看</button></div>
+    </div>
+  </dialog>
+
+  <script defer src="./amap-runtime-config.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+{
+  "_readme": "在页面点“千舆导入”可在本机预览。打包时，将已核实的数据按站点 ID（如 zhuo-161、chengdu-214）写入 slots，未取得的指标留空。缓存完整时可在项目根目录运行 node geo-history-ai/scripts/enrich-and-build.mjs --offline，仅使用本地缓存。取数与字段说明见 docs/高德千舆_省积分一击必中提问手册.md。",
+  "slots": {}
+}

@@ -1,0 +1,442 @@
+{
+  "appMeta": {
+    "title": "你的历史是高德AI教的吗？怎么这么好",
+    "subtitle": "你的历史是地理老师教的吗？怎么这么好",
+    "kicker": "古今双生空间智能舆图志",
+    "version": "2.0.0"
+  },
+  "chapters": [
+    {
+      "id": "liubei-shuhan",
+      "shortTitle": "蜀汉纪 · 刘备",
+      "question": "刘备为何入蜀？",
+      "compareWith": "chengdu-214",
+      "eraSpan": "公元 161 至 223 年",
+      "title": "蜀汉风云：从华北平原到巴蜀险塞的空间破局",
+      "protagonist": {
+        "name": "刘备",
+        "courtesyName": "字玄德",
+        "years": "161—223",
+        "role": "汉昭烈帝"
+      },
+      "textbookRefs": [
+        "七年级历史《三国鼎立》",
+        "九年级语文《隆中对》",
+        "九年级语文《出师表》",
+        "三年级语文《早发白帝城》"
+      ],
+      "editorialLead": "从涿郡到徐州，刘备辗转于北方平原。到隆中，诸葛亮把视线投向了长江流域。沿图找一找，荆州和益州怎样借水路相连？再对比今天的涿州三义宫和成都武侯祠，看看两处纪念地周围能找到哪些研学配套。",
+      "ancientSpeedKmPerDay": 24,
+      "events": [
+        {
+          "id": "zhuo-161",
+          "year": 161,
+          "yearLabel": "161 年 · 延熹四年",
+          "ancientPlace": "幽州涿郡",
+          "mapLabel": "涿郡",
+          "searchQuery": "涿州三义宫",
+          "searchCity": "保定市",
+          "expectedProvince": "河北省",
+          "phase": "北方起兵",
+          "title": "刘备从哪里起步？",
+          "categoryTag": "桑梓起兵",
+          "mediaUrl": "./assets/media/story-taoyuan.webp",
+          "mediaWidth": 840,
+          "mediaHeight": 560,
+          "geoThesis": "把目光从北京往西南移，越过房山便到涿州。这里靠近太行山东麓，向东是华北平原。往来涿郡的马商张世平、苏双资助了年轻的刘备。地图上的三义宫，是今天读这段故事的一处落脚点。",
+          "historicalRecord": "《三国志》记刘备是涿郡涿县人，少年时与母亲贩履织席，后来结交豪侠，率众讨黄巾。刘、关、张在桃园结义的情节，见于小说《三国演义》。",
+          "confidence": "confirmed",
+          "sources": [
+            { "label": "《三国志·先主传》", "url": "https://zh.wikisource.org/zh-hans/三國志/卷32" },
+            { "label": "《三国演义》第一回（小说）", "url": "https://zh.wikisource.org/zh-hans/三國演義/第001回" }
+          ],
+          "quiz": {
+            "question": "从涿州三义宫出发，哪座城市的中心离这里最近？",
+            "options": ["四川省成都市", "北京市", "湖北省武汉市"],
+            "answerIndex": 1,
+            "explanation": "涿州位于河北省北部，紧邻北京房山。从三义宫到北京天安门，直线距离约 66 公里。"
+          }
+        },
+        {
+          "id": "xuzhou-194",
+          "year": 194,
+          "yearLabel": "194 年 · 兴平元年",
+          "ancientPlace": "徐州彭城",
+          "mapLabel": "彭城",
+          "searchQuery": "徐州博物馆",
+          "searchCity": "徐州市",
+          "expectedProvince": "江苏省",
+          "phase": "辗转中原",
+          "title": "徐州为何几度易手？",
+          "categoryTag": "四战之地",
+          "mediaUrl": "./assets/media/story-xuzhou.webp",
+          "mediaWidth": 620,
+          "mediaHeight": 306,
+          "geoThesis": "从涿州南下，徐州恰在齐鲁、中原与江淮之间。向几个方向都方便通行，也意味着对手可以从几个方向逼近。再看今天的路网，京沪和陇海两条铁路仍在这里交会。",
+          "historicalRecord": "刘备援救陶谦，陶谦病逝后，麋竺等人迎刘备领徐州。刘备与袁术交战时，吕布趁机夺取下邳。后来刘备又与曹操合力攻下下邳。",
+          "confidence": "confirmed",
+          "sources": [
+            { "label": "《三国志·先主传》", "url": "https://zh.wikisource.org/zh-hans/三國志/卷32" }
+          ],
+          "quiz": {
+            "question": "从区域交通看，刘备据守徐州会面临怎样的难题？",
+            "options": ["盆地闭塞，难以运粮", "多条通道交会，须防备多个方向", "地处高寒边疆，人烟稀少"],
+            "answerIndex": 1,
+            "explanation": "徐州连接齐鲁、中原与江淮。交通便利有利于运送物资，也使敌军容易从不同方向接近。"
+          }
+        },
+        {
+          "id": "xuchang-198",
+          "year": 198,
+          "yearLabel": "198 年 · 建安三年",
+          "ancientPlace": "豫州许都",
+          "mapLabel": "许都",
+          "searchQuery": "许昌曹丞相府",
+          "searchCity": "许昌市",
+          "expectedProvince": "河南省",
+          "phase": "辗转中原",
+          "title": "许都的一席话",
+          "categoryTag": "煮酒论英雄",
+          "mediaUrl": "./assets/media/story-qingmei.webp",
+          "mediaWidth": 840,
+          "mediaHeight": 560,
+          "geoThesis": "从徐州向西，沿黄淮平原到达今天的许昌。汉献帝迁都于此后，许都成了曹操掌握朝政的中心。刘备身在许都，虽有左将军的头衔，却很难独立发展。",
+          "historicalRecord": "《三国志》记曹操曾对刘备说，“今天下英雄，惟使君与操耳。”刘备正在吃饭，惊得掉了筷子和汤匙。小说《三国演义》把这场谈话写成了青梅煮酒论英雄。",
+          "confidence": "confirmed",
+          "sources": [
+            { "label": "《三国志·先主传》", "url": "https://zh.wikisource.org/zh-hans/三國志/卷32" },
+            { "label": "《三国演义》第二十一回（小说）", "url": "https://zh.wikisource.org/zh-hans/三國演義/第021回" }
+          ],
+          "quiz": {
+            "question": "汉末曹操迎汉献帝迁都建立政治中枢的“许都”，对应今日哪座城市？",
+            "options": ["河南省洛阳市", "河南省许昌市", "安徽省亳州市"],
+            "answerIndex": 1,
+            "explanation": "汉末的许县在今天的河南许昌一带，汉献帝迁都后，人们也称它为许都。"
+          }
+        },
+        {
+          "id": "xinye-201",
+          "year": 207,
+          "yearLabel": "207 年 · 建安十二年",
+          "ancientPlace": "襄阳隆中",
+          "mapLabel": "隆中",
+          "searchQuery": "古隆中",
+          "searchCity": "襄阳市",
+          "expectedProvince": "湖北省",
+          "phase": "荆楚破局",
+          "title": "隆中对，先看哪条河？",
+          "categoryTag": "隆中对策",
+          "mediaUrl": "./assets/media/story-sangu.webp",
+          "mediaWidth": 840,
+          "mediaHeight": 560,
+          "geoThesis": "襄阳临汉江，北接南阳盆地。沿汉江向东南，可以进入长江。再把视线向西移，穿过三峡，便是通往巴蜀的水路。顺着这两条河，试着读懂诸葛亮为何同时看重荆州和益州。",
+          "historicalRecord": "《三国志·诸葛亮传》记刘备三次往访，才见到诸葛亮。诸葛亮建议联合孙权，占有荆州、益州，凭借险要地形，等待时机。",
+          "confidence": "confirmed",
+          "sources": [
+            { "label": "《三国志·诸葛亮传》", "url": "https://zh.wikisource.org/zh-hans/三國志/卷35" }
+          ],
+          "quiz": {
+            "question": "《隆中对》说荆州“北据汉、沔”，又说“东连吴会，西通巴、蜀”。哪两条河连接起这片区域？",
+            "options": ["淮河水系", "汉江与长江水系", "珠江水系"],
+            "answerIndex": 1,
+            "explanation": "襄阳位于汉江（古称汉水、沔水）中游，北控南阳盆地，东南汇入长江直达江东。"
+          }
+        },
+        {
+          "id": "changban-208",
+          "year": 208,
+          "yearLabel": "208 年 · 建安十三年",
+          "ancientPlace": "当阳长坂",
+          "mapLabel": "长坂",
+          "searchQuery": "长坂坡公园",
+          "searchCity": "宜昌市",
+          "expectedProvince": "湖北省",
+          "phase": "荆楚破局",
+          "title": "为什么在长坂被追上？",
+          "categoryTag": "长坂突围",
+          "mediaUrl": "./assets/media/story-changban.webp",
+          "mediaWidth": 840,
+          "mediaHeight": 560,
+          "geoThesis": "从襄阳到当阳，图上两站相距约 134 公里。刘备带着百姓和辎重南下，曹操派轻骑追赶。史书留下了两队的行进速度，却没有逐日路线。试着解释双方为何相遇，再想想还缺哪些证据才能复原行程。",
+          "historicalRecord": "《先主传》记随刘备南行的百姓有十余万，队伍“日行十余里”。曹操率五千精骑，“一日一夜行三百余里”，在当阳长坂追上了刘备。",
+          "confidence": "confirmed",
+          "sources": [
+            { "label": "《三国志·先主传》", "url": "https://zh.wikisource.org/zh-hans/三國志/卷32" },
+            { "label": "《三国志·赵云传》", "url": "https://zh.wikisource.org/zh-hans/三國志/卷36" }
+          ],
+          "quiz": {
+            "question": "《先主传》中的哪一组记载，最能解释曹军为何能追上刘备？",
+            "options": ["误入蜀道山谷迷失方向", "携十余万民众日行十余里，与曹军精骑一日三百里形成悬殊速度差", "冬季长江封冻无法行船"],
+            "answerIndex": 1,
+            "explanation": "刘备带着百姓和辎重，曹军以轻骑追赶。两队行进速度悬殊，位置差距会迅速缩小。"
+          }
+        },
+        {
+          "id": "gongan-209",
+          "year": 209,
+          "yearLabel": "209 年 · 建安十四年",
+          "ancientPlace": "荆州公安",
+          "mapLabel": "公安",
+          "searchQuery": "荆州古城历史文化旅游区",
+          "expectedPoiId": "B02CC01V6N",
+          "anchorNote": "史书记载刘备驻公安。图中参访点在长江北岸的荆州古城，周边数据仅代表古城一带。",
+          "searchCity": "荆州市",
+          "expectedProvince": "湖北省",
+          "phase": "荆楚破局",
+          "title": "隔江相望的江陵与公安",
+          "categoryTag": "立足江汉",
+          "mediaUrl": "./assets/media/story-jingzhou.webp",
+          "mediaWidth": 620,
+          "mediaHeight": 306,
+          "geoThesis": "《江表传》把刘备在公安的营地放在长江南岸。今天参访的荆州古城在北岸。试着从北岸向南看，便能理解渡口怎样把江陵与荆南连接起来。",
+          "historicalRecord": "赤壁之战后，刘备南取武陵、长沙、桂阳、零陵四郡。《先主传》裴松之注引《江表传》说，刘备在油江口另立营地，改名公安。",
+          "confidence": "inferred",
+          "sources": [
+            { "label": "《三国志·先主传》及裴注", "url": "https://zh.wikisource.org/zh-hans/三國志/卷32" }
+          ],
+          "quiz": {
+            "question": "赤壁战后刘备向南收取武陵、长沙、桂阳、零陵四郡，其地理范围主要位于今日哪一省份？",
+            "options": ["湖南省", "江西省", "贵州省"],
+            "answerIndex": 0,
+            "explanation": "荆南四郡的主要区域在今天的湖南，分布于洞庭湖以南及周边各水系。"
+          }
+        },
+        {
+          "id": "chengdu-214",
+          "year": 221,
+          "yearLabel": "221 年 · 章武元年",
+          "ancientPlace": "益州成都",
+          "mapLabel": "成都",
+          "searchQuery": "成都武侯祠博物馆",
+          "searchCity": "成都市",
+          "expectedProvince": "四川省",
+          "phase": "入蜀立国",
+          "title": "刘备为何在成都立国？",
+          "categoryTag": "汉中王 · 称帝",
+          "mediaUrl": "./assets/media/story-yizhou.webp",
+          "mediaWidth": 840,
+          "mediaHeight": 560,
+          "geoThesis": "群山环绕的四川盆地里，成都平原有岷江和都江堰灌溉。向东经三峡可到荆州，向北需越过秦巴山地。再看今天，比较武侯祠和涿州三义宫周边 1 公里的餐饮与住宿，哪一站更方便带班参访？",
+          "historicalRecord": "建安十九年，刘璋在成都向刘备投降。建安二十四年，刘备称汉中王。章武元年四月，他在成都武担山以南即皇帝位，国号汉。",
+          "confidence": "confirmed",
+          "sources": [
+            { "label": "《三国志·先主传》", "url": "https://zh.wikisource.org/zh-hans/三國志/卷32" },
+            { "label": "《三国志·诸葛亮传》", "url": "https://zh.wikisource.org/zh-hans/三國志/卷35" }
+          ],
+          "quiz": {
+            "question": "《隆中对》称益州“险塞，沃野千里，天府之土”，支撑其“沃野千里”的核心地理单元是？",
+            "options": ["关中渭河平原", "群山环抱的四川盆地成都平原", "江汉洞庭湖平原"],
+            "answerIndex": 1,
+            "explanation": "外有秦巴山脉与三峡天险屏护，内有都江堰滋养的成都冲积扇平原，构成了蜀汉政权的生存根基。"
+          }
+        },
+        {
+          "id": "baidi-223",
+          "year": 223,
+          "yearLabel": "223 年 · 章武三年",
+          "ancientPlace": "永安白帝城",
+          "mapLabel": "白帝城",
+          "searchQuery": "白帝城·瞿塘峡景区",
+          "expectedPoiId": "B0H64ZGWA6",
+          "anchorNote": "导航和周边统计以白帝城·瞿塘峡景区正门停车场为准，距高德景区标记约 81 米。",
+          "searchCity": "重庆市",
+          "expectedProvince": "重庆市",
+          "phase": "入蜀立国",
+          "title": "白帝城下，江水向东",
+          "categoryTag": "永安托孤",
+          "mediaUrl": "./assets/media/story-baidi.webp",
+          "mediaWidth": 840,
+          "mediaHeight": 560,
+          "geoThesis": "奉节白帝城临瞿塘峡西口，从这里顺长江东下，出三峡可到江陵。刘备兵败后退到永安，李白则写下了“千里江陵一日还”。读这两段文字时，先辨认他们各自的方向。图上标出的是今天景区正门的停车场。",
+          "historicalRecord": "夷陵兵败后，刘备退驻鱼复，改县名为永安。章武三年春，刘备在永安病重，召诸葛亮托付后事。四月，刘备在永安宫去世。",
+          "confidence": "inferred",
+          "sources": [
+            { "label": "《三国志·先主传》", "url": "https://zh.wikisource.org/zh-hans/三國志/卷32" },
+            { "label": "《三国志·诸葛亮传》", "url": "https://zh.wikisource.org/zh-hans/三國志/卷35" },
+            { "label": "李白《早发白帝城》", "url": "https://zh.wikisource.org/zh-hans/早發白帝城" }
+          ],
+          "quiz": {
+            "question": "奉节白帝城位于长江三峡中哪一峡的西口？",
+            "options": ["瞿塘峡（夔门）", "西陵峡", "巫峡东口"],
+            "answerIndex": 0,
+            "explanation": "白帝城雄踞长江三峡首峡瞿塘峡西大门夔门之上，自古为川东咽喉。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sushi-poems",
+      "shortTitle": "东坡志 · 苏轼",
+      "question": "东坡一路写到哪里？",
+      "compareWith": "sushi-huangzhou-1082",
+      "eraSpan": "公元 1071 至 1100 年",
+      "title": "从北纬 36° 到 19.7°，跟着苏轼读山河",
+      "studyMapTitle": "课本万里江山：从北纬 36° 到 19.5° 的贬谪诗词地理",
+      "protagonist": {
+        "name": "苏轼",
+        "courtesyName": "字子瞻 · 东坡居士",
+        "years": "1037—1101",
+        "role": "北宋文学家"
+      },
+      "textbookRefs": [
+        "三年级语文《饮湖上初晴后雨》",
+        "九年级语文《江城子·密州出猎》《水调歌头》",
+        "高中语文《念奴娇·赤壁怀古》《赤壁赋》",
+        "古诗文选读《惠州一绝》《六月二十日夜渡海》"
+      ],
+      "editorialLead": "先从杭州北上密州，再顺次找到黄州、惠州和儋州。北纬 36° 到北纬 19.7° 之间，苏轼笔下的风景从平冈换成大江、荔枝和海月。把诗句放回地点，也就有了辨认这段行程的线索。",
+      "ancientSpeedKmPerDay": 28,
+      "events": [
+        {
+          "id": "sushi-hangzhou-1071",
+          "year": 1071,
+          "yearLabel": "1071 年 · 熙宁四年",
+          "ancientPlace": "两浙路杭州",
+          "mapLabel": "杭州",
+          "searchQuery": "西湖风景名胜区-苏堤",
+          "searchCity": "杭州市",
+          "expectedProvince": "浙江省",
+          "phase": "外放江南与齐鲁",
+          "title": "西湖的晴与雨",
+          "categoryTag": "水光潋滟",
+          "mediaUrl": "./assets/media/story-hangzhou.webp",
+          "mediaWidth": 620,
+          "mediaHeight": 306,
+          "geoThesis": "从苏堤望去，近处是湖水，远处是山。晴天湖面反光，雨来时山的轮廓渐渐隐去。苏轼把晴天的“水光”和雨天的“山色”写进了前两句诗。后来他再到杭州任职，还主持了西湖疏浚。",
+          "historicalRecord": "熙宁四年，苏轼出任杭州通判。任内写下《饮湖上初晴后雨》二首，其中第二首以西子比西湖。元祐年间，他再次来到杭州，任知州。",
+          "confidence": "confirmed",
+          "sources": [
+            { "label": "《饮湖上初晴后雨》", "url": "https://zh.wikisource.org/zh-hans/饮湖上初晴后雨" },
+            { "label": "《宋史·苏轼传》", "url": "https://zh.wikisource.org/zh-hans/宋史/卷338" }
+          ],
+          "quiz": {
+            "question": "从苏堤看“山色空蒙雨亦奇”，哪一种地形与天气组合更贴合诗句？",
+            "options": ["三面环山的湖泊，雨雾笼罩远山", "内陆盆地中的干旱盐湖", "高山冰川边的冰蚀湖"],
+            "answerIndex": 0,
+            "explanation": "西湖三面环山。雨雾使山的轮廓变淡，和晴天湖面波光闪动的景色形成对照。"
+          }
+        },
+        {
+          "id": "sushi-mizhou-1075",
+          "year": 1075,
+          "yearLabel": "1075 年 · 熙宁八年",
+          "ancientPlace": "京东东路密州",
+          "mapLabel": "密州",
+          "searchQuery": "超然台",
+          "searchCity": "潍坊市",
+          "expectedProvince": "山东省",
+          "phase": "外放江南与齐鲁",
+          "title": "从西湖烟雨到密州平冈",
+          "categoryTag": "密州出猎 · 水调歌头",
+          "mediaUrl": "./assets/media/story-mizhou.webp",
+          "mediaWidth": 620,
+          "mediaHeight": 306,
+          "geoThesis": "从杭州向北六百多公里，便到密州治所所在的山东诸城。苏轼在《超然台记》里回想自己告别湖山，走入桑麻田野。再读“千骑卷平冈”，这幅画里的地势就具体了。",
+          "historicalRecord": "苏轼在密州修葺城北旧台，弟弟苏辙为它取名“超然”。熙宁八年，他写下《江城子·密州出猎》。次年中秋，又借《水调歌头》怀念苏辙。",
+          "confidence": "confirmed",
+          "sources": [
+            { "label": "《超然台记》", "url": "https://zh.wikisource.org/zh-hans/超然臺記" },
+            { "label": "《江城子·密州出猎》", "url": "https://zh.wikisource.org/zh-hans/江城子·密州出猎" },
+            { "label": "《水调歌头》", "url": "https://zh.wikisource.org/zh-hans/水调歌头_(苏轼)" }
+          ],
+          "quiz": {
+            "question": "课本名篇《江城子·密州出猎》与《水调歌头》的写作地“密州”，位于今日何处？",
+            "options": ["河南省新密市", "山东省潍坊市诸城市", "河北省沧州市"],
+            "answerIndex": 1,
+            "explanation": "北宋密州治所在今山东省潍坊市诸城市，城内至今存有超然台。"
+          }
+        },
+        {
+          "id": "sushi-huangzhou-1082",
+          "year": 1082,
+          "yearLabel": "1082 年 · 元丰五年",
+          "ancientPlace": "黄州赤鼻矶",
+          "mapLabel": "赤鼻矶",
+          "searchQuery": "东坡赤壁",
+          "searchCity": "黄冈市",
+          "expectedProvince": "湖北省",
+          "phase": "乌台诗案后贬谪",
+          "title": "苏轼笔下是哪座赤壁？",
+          "categoryTag": "赤壁怀古 · 赤壁赋",
+          "mediaUrl": "./assets/media/story-huangzhou.webp",
+          "mediaWidth": 620,
+          "mediaHeight": 306,
+          "geoThesis": "黄州赤鼻矶在今湖北黄冈，位于武汉下游。今天名为“三国赤壁古战场”的景区在武汉上游的赤壁市。读到“人道是，三国周郎赤壁”，可以先想一想，谁在眼前泛舟，谁又是词人遥想的古人？",
+          "historicalRecord": "乌台诗案后，苏轼被贬黄州。元丰五年，他与友人夜游赤壁，在《前赤壁赋》中写下“清风徐来，水波不兴”。同一片江景，也曾让他想起三国时的周瑜。",
+          "confidence": "confirmed",
+          "sources": [
+            { "label": "《念奴娇·赤壁怀古》", "url": "https://zh.wikisource.org/zh-hans/念奴嬌·赤壁懷古" },
+            { "label": "《前赤壁赋》", "url": "https://zh.wikisource.org/zh-hans/前赤壁賦" },
+            { "label": "《宋史·苏轼传》", "url": "https://zh.wikisource.org/zh-hans/宋史/卷338" }
+          ],
+          "quiz": {
+            "question": "今天的黄州东坡赤壁与三国赤壁古战场景区，分别在武汉的哪一侧？",
+            "options": ["两处都在武汉下游", "前者在下游黄冈，后者在上游赤壁市", "前者在上游，后者在下游"],
+            "answerIndex": 1,
+            "explanation": "两处景区都在湖北，隔着武汉分处长江上下游。苏轼的游览地在黄州，也就是今天黄冈市的黄州区。"
+          }
+        },
+        {
+          "id": "sushi-huizhou-1094",
+          "year": 1094,
+          "yearLabel": "1094 年 · 绍圣元年",
+          "ancientPlace": "广南东路惠州",
+          "mapLabel": "惠州",
+          "searchQuery": "惠州西湖",
+          "expectedPoiId": "B02F003XP7",
+          "searchCity": "惠州市",
+          "expectedProvince": "广东省",
+          "phase": "岭南与海外远谪",
+          "title": "荔枝熟时，人在岭南",
+          "categoryTag": "日啖荔枝三百颗",
+          "mediaUrl": "./assets/media/story-huizhou.webp",
+          "mediaWidth": 620,
+          "mediaHeight": 306,
+          "geoThesis": "从黄州南下，越过南岭，便进入岭南。惠州靠近北回归线，温暖湿润。苏轼写到卢橘、杨梅先后上市，又写荔枝。把这一串果名连起来，能读出当地季节的变化。",
+          "historicalRecord": "绍圣元年，苏轼被贬至惠州。当地人把陈文惠公手植的一株荔枝称为“将军枝”。苏轼在《食荔支二首》的小引里记下了这棵树，又在诗里写道，“罗浮山下四时春，卢橘杨梅次第新。”",
+          "confidence": "confirmed",
+          "sources": [
+            { "label": "《食荔支二首》并引", "url": "https://zh.wikisource.org/zh-hans/食荔支二首（並引）" },
+            { "label": "《宋史·苏轼传》", "url": "https://zh.wikisource.org/zh-hans/宋史/卷338" }
+          ],
+          "quiz": {
+            "question": "惠州地处岭南，“岭”主要指哪一组山脉？",
+            "options": ["秦岭", "南岭（五岭）", "武夷山脉"],
+            "answerIndex": 1,
+            "explanation": "南岭又称五岭，是长江和珠江两大水系之间的重要分水岭。惠州在它的南面。"
+          }
+        },
+        {
+          "id": "sushi-danzhou-1097",
+          "year": 1097,
+          "yearLabel": "1097 年 · 绍圣四年",
+          "ancientPlace": "昌化军儋州",
+          "mapLabel": "儋州",
+          "searchQuery": "儋州东坡书院",
+          "searchCity": "儋州市",
+          "expectedProvince": "海南省",
+          "phase": "岭南与海外远谪",
+          "title": "海峡彼岸的儋州",
+          "categoryTag": "兹游奇绝冠平生",
+          "mediaUrl": "./assets/media/story-danzhou.webp",
+          "mediaWidth": 620,
+          "mediaHeight": 306,
+          "geoThesis": "从山东诸城的超然台到海南儋州的东坡书院，直线距离约 2,057 公里。两点相差约 16 个纬度。最后一段穿过琼州海峡，往北回望，海的那一边就是雷州半岛。",
+          "historicalRecord": "绍圣四年，苏轼再贬琼州别驾，居昌化。元符三年北归，渡海时写下“九死南荒吾不恨，兹游奇绝冠平生”。他后来在《自题金山画像》里，又把黄州、惠州、儋州三地写在一起。",
+          "confidence": "confirmed",
+          "sources": [
+            { "label": "《六月二十日夜渡海》", "url": "https://zh.wikisource.org/zh-hans/六月二十日夜渡海" },
+            { "label": "《自题金山画像》", "url": "https://zh.wikisource.org/zh-hans/自題金山畫像" },
+            { "label": "《宋史·苏轼传》", "url": "https://zh.wikisource.org/zh-hans/宋史/卷338" }
+          ],
+          "quiz": {
+            "question": "从广东雷州半岛渡海去海南儋州，要经过哪一条海峡？",
+            "options": ["台湾海峡", "琼州海峡", "渤海海峡"],
+            "answerIndex": 1,
+            "explanation": "自广东雷州半岛渡海进入海南岛，必经琼州海峡。"
+          }
+        }
+      ]
+    }
+  ]
+}
