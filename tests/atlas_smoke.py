@@ -602,6 +602,8 @@ def verify_guide(page, chapters):
             expect(find('#guide img, #guide picture, #guide svg')).to_have_count(0)
             expect(find('#guide ol li')).to_have_count(3)
             expect(find('#guide ol li span')).to_have_text(['一', '二', '三'])
+            expect(find('.guide-passes strong')).to_have_text(['史 × 地', '古 × 今', '图 × 行'])
+            expect(find('.guide-passes h4')).to_have_text(['历史与地理的结合', '古代与今天的对比', '课堂与实地的连接'])
             expect(find('#guide h3').first).to_have_text('灵魂三问')
             expect(find('#guide h3').last).to_contain_text('家乡')
             expect(find('#guide .guide-choices [aria-pressed=true]')).to_contain_text(station['ancientPlace'])
