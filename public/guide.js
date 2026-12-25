@@ -1,7 +1,14 @@
-import { loadStyle } from './editor.js';
 import { summarize } from './qianyu-metrics.js';
 
-loadStyle('./guide.css');
+// Avoid exposing jump targets before their final layout and scroll padding are ready.
+await new Promise((resolve, reject) => {
+  const sheet = document.createElement('link');
+  sheet.rel = 'stylesheet';
+  sheet.href = new URL('./guide.css', import.meta.url);
+  sheet.onload = resolve;
+  sheet.onerror = reject;
+  document.head.append(sheet);
+});
 const guide = document.createElement('dialog');
 guide.id = 'guide';
 guide.setAttribute('aria-labelledby', 'guideTitle');

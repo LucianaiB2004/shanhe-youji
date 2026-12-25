@@ -622,6 +622,7 @@ def verify_guide(page, chapters):
             page.click('#reopenOvertureBtn')
             page.click('#showGuide')
     page.click('#guide [data-section="compare"]')
+    assert find('#compare').evaluate('e => Math.abs(e.getBoundingClientRect().top - document.querySelector("#guide header").offsetHeight) < 2')
     expect(find('#guideRows button')).to_have_count(13)
     expect(find('#guideResult')).to_contain_text('73.4')
     find('.guide-switch button').last.click()
