@@ -1,0 +1,167 @@
+import { loadStyle, downloadJson, decodeJson } from './editor.js';
+import { parseStory } from './creator.js';
+
+loadStyle('./studio.css');
+const studio = document.createElement('dialog');
+studio.id = 'studio';
+studio.setAttribute('aria-labelledby', 'studio-title');
+studio.innerHTML = `
+  <header><strong><img width="35" height="35" src="./assets/brand/seal-96.webp" alt="">知史识地　/　创作 · Skill</strong>
+    <button id="leaveStudio">返回图册　×</button></header>
+  <main>
+    <section class="studio-intro">
+      <small>人物行迹图　/　创作指南</small>
+      <h1 id="studio-title">写下你的山河</h1>
+      <p>一位诗人，一段家史，或你走过的城市。<br>从两个地点开始，把故事串成一卷地图。</p>
+      <div class="studio-modes" role="group" aria-label="选择创作方式">
+        <button aria-pressed="true">历史人物</button><button aria-pressed="false">我的足迹</button>
+      </div>
+      <p id="studio-hint"></p>
+      <div class="studio-actions">
+        <button id="copySkill">复制创作指令</button>
+        <a href="./skills/story-atlas/SKILL.md" download="SKILL.md">下载 SKILL.md ↓</a>
+      </div>
+      <details><summary>怎样使用 Skill？</summary>
+        <p>将下载的 SKILL.md 放进智能体的 skills/story-atlas 文件夹，或直接复制指令给 AI。提供人物、时间、地点和材料，核对返回的坐标和来源，再把 JSON 粘贴到编辑区。</p>
+        <textarea id="skillText" aria-label="创作指令" readonly></textarea>
+      </details>
+    </section>
+    <section class="studio-edit">
+      <div class="studio-line"><h2>人物卷编辑器</h2><a href="./data/story-template.json" download="story-template.json">下载模板 ↓</a></div>
+      <div class="studio-line">
+        <select aria-label="打开本机作品或示例" id="storyLibrary"></select>
+        <input type="file" accept=".json,.txt" hidden id="storyFile">
+        <button id="loadStory">选择文件</button><button id="formatStory">格式化</button>
+      </div>
+      <textarea id="draft" aria-label="人物卷 JSON" spellcheck="false" autocomplete="off" placeholder="粘贴人物卷 JSON"></textarea>
+      <div role="status" id="studioResult"></div>
+      <div class="studio-actions">
+        <button id="exportStory">导出 JSON</button><button id="saveStory">保存到本机</button>
+        <button id="readStory">在地图上预览 →</button>
+      </div>
+      <small>预览会使用高德地图。请使用公共地标，避免填写住址。仅点击保存才会写入本机，换设备前请导出。</small>
+    </section>
+  </main>`;
+document.body.append(studio);
+
+const ui = id => studio.querySelector('#' + id);
+const draft = ui('draft');
+const result = ui('studioResult');
+const library = ui('storyLibrary');
+const file = ui('storyFile');
+const modes = [...studio.querySelectorAll('.studio-modes button')];
+const prefix = 'gh-story-v1:';
+let read, sample = '', dirty = false;
+
+function message(text, invalid = false) {
+  result.textContent = text;
+  result.classList.toggle('invalid', invalid);
+}
+
+function setMode(i) {
+  modes.forEach((button, n) => button.setAttribute('aria-pressed', String(i === n)));
+  const brief = i ? '根据我提供的回忆按年份排序，保留第一人称，隐去姓名、住址等隐私。'
+    : '依据可核验文献梳理人物足迹，逐站在 source 中注明出处，标明存疑之处。';
+  ui('studio-hint').textContent = i ? '从一段回忆出发，选取求学、迁居或旅行途中的公共地标。'
+    : '把人物名和参考材料交给 AI，生成按年份排列、有文献出处的行迹。';
+  ui('skillText').value = '请使用 story-atlas 为《山河有迹》创作人物卷。' + brief +
+    '缺材料先提问。选 2 至 16 站，year 为非零整数，公元前用负数。坐标必须核实为中国境内高德 GCJ-02 [经度,纬度]，地点或坐标存疑先请我确认。' +
+    '只返回与以下例子同结构的 JSON，不沿用示例 id 和内容，不添加多余字段。\n' + sample;
+}
+modes.forEach((button, i) => button.onclick = () => setMode(i));
+setMode(0);
+ui('copySkill').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(ui('skillText').value);
+    message('已复制创作指令，可粘贴给 AI 并补充你的材料。');
+    ui('copySkill').textContent = '已复制 ✓';
+    setTimeout(() => { ui('copySkill').textContent = '复制创作指令'; }, 2200);
+  } catch {
+    studio.querySelector('details').open = true;
+    ui('skillText').select();
+    message('请手动复制已选中的创作指令');
+  }
+};
+function refreshLibrary(key = '') {
+  library.replaceChildren(new Option('小禾 · 虚构示例', ''));
+  try {
+    for (const name of Object.keys(localStorage).filter(k => k.startsWith(prefix))) {
+      try {
+        library.add(new Option(parseStory(localStorage.getItem(name)).shortTitle, name));
+      } catch { /* Keep other saved stories readable. */ }
+    }
+  } catch { /* Export and preview also work without storage. */ }
+  library.value = key;
+}
+function validate(action) {
+  try {
+    const chapter = parseStory(draft.value);
+    const data = decodeJson(draft.value);
+    message(chapter.shortTitle + ' · ' + chapter.events.length + ' 站 · ' + chapter.eraSpan);
+    action?.(chapter, data);
+  } catch (error) {
+    message(error.message, true);
+  }
+}
+function replaceDraft(text, changed = false) {
+  draft.value = text;
+  draft.scrollTop = 0;
+  dirty = changed;
+  validate((_, data) => { draft.value = JSON.stringify(data, null, 2); });
+}
+
+function canReplace() {
+  return !dirty || window.confirm('当前修改尚未保存，确定替换编辑内容？');
+}
+let activeKey = '';
+library.onchange = () => {
+  if (!canReplace()) { library.value = activeKey; return; }
+  activeKey = library.value;
+  replaceDraft(activeKey ? localStorage.getItem(activeKey) : sample);
+};
+draft.oninput = e => {
+  dirty = true;
+  if (e.inputType === 'insertFromPaste') replaceDraft(draft.value, true);
+  else message('修改尚未保存');
+};
+ui('formatStory').onclick = () => replaceDraft(draft.value, dirty);
+ui('loadStory').onclick = () => file.click();
+file.onchange = async () => {
+  const chosen = file.files[0];
+  file.value = '';
+  if (!chosen || !canReplace()) return;
+  try { replaceDraft(await chosen.text(), true); }
+  catch { message('无法读取文件，请粘贴人物卷 JSON。', true); }
+};
+ui('readStory').onclick = () => validate(chapter => {
+  read(chapter);
+  studio.close();
+});
+ui('saveStory').onclick = () => validate((chapter, data) => {
+  const key = prefix + chapter.id;
+  try {
+    const old = localStorage.getItem(key);
+    if (old && old !== JSON.stringify(data) && !window.confirm('本机已有相同卷编号。是否覆盖？另存请修改或移除卷 id。')) return;
+    localStorage.setItem(key, JSON.stringify(data));
+    dirty = false;
+    refreshLibrary(activeKey = key);
+    message('已保存到本机 · ' + chapter.shortTitle);
+  } catch { message('浏览器未能保存，请导出 JSON 留存。', true); }
+});
+ui('exportStory').onclick = () => validate((chapter, data) => downloadJson(chapter.id, data));
+ui('leaveStudio').onclick = () => studio.close();
+studio.onclose = () => {
+  if (new URLSearchParams(location.search).get('view') === 'skill') history.replaceState(null, '', location.pathname);
+};
+
+export function openStudio(onRead) {
+  read = onRead;
+  refreshLibrary(activeKey);
+  studio.showModal();
+}
+
+fetch('./data/story-template.json').then(r => r.json()).then(data => {
+  sample = JSON.stringify(data, null, 2);
+  setMode(modes[1].ariaPressed === 'true' ? 1 : 0);
+  if (!draft.value && !dirty) replaceDraft(sample);
+}).catch(() => message('示例加载失败，可直接粘贴 JSON。', true));

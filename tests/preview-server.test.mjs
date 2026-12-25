@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 test('preview revalidates compressed content, reflects edits and keeps the build key private', async (t) => {
@@ -27,12 +28,16 @@ test('preview revalidates compressed content, reflects edits and keeps the build
     },
     windowsHide: true,
   });
+  const warnings = [];
+  server.stderr.on('data', chunk => warnings.push(chunk.toString()));
   try {
     const [startup] = await once(server.stdout, 'data', { signal: AbortSignal.timeout(10000) });
     const url = startup.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
     const runtime = await fetch(new URL('amap-runtime-config.js', url));
     assert.equal(runtime.headers.get('cache-control'), 'no-store');
     assert.doesNotMatch(await runtime.text(), /fixture-/);
+    assert.match(warnings.join(''), /未配置 AMAP_JSAPI_KEY/);
+    assert.doesNotMatch(warnings.join(''), /fixture-/);
     const font = await fetch(new URL('title.ttf', url), { method: 'HEAD' });
     assert.equal(font.headers.get('content-type'), 'font/ttf');
 
@@ -55,6 +60,24 @@ test('preview revalidates compressed content, reflects edits and keeps the build
     assert.equal(await changed.text(), 'changed on disk');
     const again = await fetch(url, { headers: { 'Accept-Encoding': 'br' } });
     assert.equal(await again.text(), 'changed on disk');
+  } finally {
+    if (server.exitCode === null && server.signalCode === null) {
+      const closed = once(server, 'exit');
+      server.kill();
+      await closed;
+    }
+  }
+});
+
+test('preview reports an accidental shared key without logging it', async () => {
+  const server = spawn(process.execPath, [fileURLToPath(new URL('../scripts/serve.mjs', import.meta.url)), '--port', '0'], {
+    env: { ...process.env, AMAP_JSAPI_KEY: 'fixture-overlap', AMAP_MAPS_API_KEY: 'fixture-overlap', AMAP_SECURITY_JS_CODE: '' },
+    windowsHide: true,
+  });
+  try {
+    const [warnings] = await once(server.stderr, 'data', { signal: AbortSignal.timeout(10000) });
+    assert.match(warnings.toString(), /相同的高德 Key/);
+    assert.doesNotMatch(warnings.toString(), /fixture-/);
   } finally {
     if (server.exitCode === null && server.signalCode === null) {
       const closed = once(server, 'exit');

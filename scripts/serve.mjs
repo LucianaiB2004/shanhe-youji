@@ -39,6 +39,7 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.avif': 'image/avif',
+  '.md': 'text/markdown; charset=utf-8',
   '.ttf': 'font/ttf',
 };
 const compressible = new Set(['.html', '.css', '.js', '.json', '.svg']);
@@ -128,5 +129,9 @@ const server = createServer((req, res) => {
   });
 });
 server.listen(port, '127.0.0.1', () => {
+  const buildKey = process.env.AMAP_MAPS_API_KEY || process.env.AMAP_KEY || process.env.AMAP_WEBSERVICE_KEY;
+  const reused = [buildKey, localEnv.AMAP_MAPS_API_KEY, localEnv.AMAP_KEY, localEnv.AMAP_WEBSERVICE_KEY].includes(key);
+  if (!key) console.warn('未配置 AMAP_JSAPI_KEY，在线地图不可用。请设置高德 Web 端（JS API）Key 后重启。');
+  else if (reused) console.warn('浏览器与构建配置使用了相同的高德 Key。请分别配置 Web 端（JS API）和 Web 服务 Key。');
   console.log(`知史识地已启动: http://127.0.0.1:${server.address().port}/`);
 });

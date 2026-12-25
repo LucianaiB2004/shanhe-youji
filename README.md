@@ -5,13 +5,27 @@
 > 2026 高德空间智能开发者大赛「探图者计划」V2 图师 · 形式 B 独立应用
 > 一本可以交互、可以教学、可以带着出门的中国史地画册。
 
-**[在线直接体验（GitHub Pages）](https://lucianaib2004.github.io/shanhe-youji/)**　｜　[前作：人生经纬（life-trace-amap）](https://github.com/LucianaiB2004/life-trace-amap)
+[GitHub Pages 已发布版本](https://lucianaib2004.github.io/shanhe-youji/) · [本地运行](#五本地运行与目录结构) · [前作「人生经纬」](https://github.com/LucianaiB2004/life-trace-amap)
+
+打开在线预览后选择刘备或苏轼，直接进入高德街道地图。也可进入创作页，用自己的故事生成新卷。
 
 ![山河有迹 · 青绿山水封面](docs/preview/cover.jpg)
 
-[高德街道模式](docs/preview/amap-street.jpg) · [高德卫星影像](docs/preview/amap-satellite.jpg) · [高德夜读模式](docs/preview/amap-cosmos.jpg) · [成都武侯祠放大](docs/preview/amap-chengdu.jpg) · [全图册赏画](docs/preview/gallery.jpg) · [手机端阅读](docs/preview/mobile-reader.jpg)
+[高德街道模式](docs/preview/amap-street.jpg) · [刘备卷千舆客流](docs/preview/qianyu.jpg) · [高德卫星影像](docs/preview/amap-satellite.jpg) · [高德夜读模式](docs/preview/amap-cosmos.jpg) · [成都武侯祠放大](docs/preview/amap-chengdu.jpg) · [全图册赏画](docs/preview/gallery.jpg) · [手机端阅读](docs/preview/mobile-reader.jpg)
 
 ---
+
+## 新建人物卷与千舆数据
+
+[创作页截图](docs/preview/studio.jpg) · [苏轼卷客流](docs/preview/sushi-flow.jpg) · [手机端年龄热力表](docs/preview/age.jpg)
+
+打开 [创作 · Skill](https://lucianaib2004.github.io/shanhe-youji/?view=skill)，可下载 SKILL.md 和模板，或复制指令给 AI。示例是虚构的小禾三站手记。按年份整理 2 至 16 个地点，使用国内 GCJ-02 经纬度。预览会打开高德地图，建议用公共地标代替私人地址。创作页可保存多卷到当前浏览器，跨设备请导出 JSON。自建卷不自动查询天气或套用历史人物的插画、估算、题目及周边统计。
+
+[刘备八站](https://lucianaib2004.github.io/shanhe-youji/?station=zhuo-161&view=flow) 与 [苏轼五站](https://lucianaib2004.github.io/shanhe-youji/?station=sushi-hangzhou-1071&view=flow) 均已收录千舆原文。打开「千舆导入」可查看本卷缩进后的 JSON、修改、格式化或导出。导入按站点替换，恢复操作仅影响当前卷。
+
+站点热度使用报告日均客流，同一卷各时段共用色阶。刘备卷保留节假日口径，苏轼卷保留周末口径。客群年龄矩阵来自 Excel，点击站点可查看设备数、常驻城市和出行偏好。画像覆盖 13 站，业态分类覆盖 12 站，长坂缺表。原始表不含客流网格明细，光晕不表示街区分布。
+
+右下角按设备时间显示北京时间。内置站点使用 [Open-Meteo](https://open-meteo.com/en/docs) 的当前天气模型估计，约 15 分钟更新。点击天气查看数据时刻。免费接口适用于[非商业用途](https://open-meteo.com/en/pricing)。
 
 ## 一、我们为什么做这件事：核心想法与设计哲学
 
@@ -25,7 +39,7 @@
 很多历史地图项目容易做成堆满指标卡片的后台沙盘。我们想换一种表达：
 
 - **读故事**：用平实、有文献出处的语言讲清每一站的地理线索与史实争议，每站配一道随堂思考题；
-- **看周边**：在同一坐标口径下对照两站 1 公里内的现代设施，让孩子和老师直接看到古今反差；
+- **客流与周边**　对照两站 1 公里内的现代设施。有千舆资料时可同时比较客流，暂无资料时入口显示「看周边」。
 - **去研学**：扫一下高德个人专属地图二维码，或者直接点击导航/打车，把一节课真正带出门。
 
 从开源前作「人生经纬」走到「山河有迹」，我们把目标往前推了一步：**学生能说清一段历史与地理的关系，教师能直接指出依据并投屏讲授，家长扫码就能决定今天去哪一站、还要核实哪些接待条件。**
@@ -36,15 +50,15 @@
 | --- | --- |
 | **1. 诚实区分事实、参照与假设** | 历史判断回溯 27 条文献出处；现代参访点若只是区域参照（如“荆州公安”采用北岸荆州古城、“永安白帝城”取景区正门停车场）会显式注明；站间连线仅示先后，古行时间按公开公式估算。 |
 | **2. AI 服务美学，绝不替代史料** | 宋画青绿山水封面、工笔人物立绘、负形山河印与 13 幅站点插画由生成式 AI 辅助创作，只作导读与氛围营造；真正决定坐标、距离与设施对比的是高德开放平台数据与史籍引文。 |
-| **3. 宁可留白，绝不编造数据** | 高德千舆客流/高峰时段数据尚未正式入库时，随包数据保持 **0 条** 并标注“未接入”；浏览器演示示例强制标注“示例数据”，绝不用周边餐饮条数虚推客流或接待能力。 |
+| **3. 说明统计口径** | 周边设施按分类检索条数比较。两卷收录 13 站由用户提供的千舆资料，来源与使用范围待核。 |
 
 ---
 
 ## 二、3 分钟体验导览
 
-1. **打开「蜀汉纪 · 刘备」，切换到「按年代」时间轴**：直观感受 **161 → 194 年（33 年）** 的漫长起步与 **207 → 208 → 209 年（各隔 1 年）** 的密集转折；点击播放，转场与停留节奏随真实年差变化。
+1. **打开「蜀汉纪 · 刘备」，切换到「按年代」时间轴**：直观感受 **161 → 194 年（33 年）** 的漫长起步与 **207 → 208 → 209 年（各隔 1 年）** 的密集转折；点击播放，转场时长随实际年差变化。
 2. **点开「当阳长坂」站间行程**：现代参访点古隆中到长坂坡公园直线相距 **133.9 公里**，高德驾车快照 **184.9 公里 / 2.2 小时**，按课堂假设（×1.32、日行 24 公里）古行约 **7.4 日**。同一条路径回答“为什么有两个里程，以及带着百姓南行为何被追上”。
-3. **在「幽州涿郡」点开「看周边」并对照「益州成都」**：同样是 1 公里半径高德分类检索，涿州三义宫餐饮返回 **3 条**（住宿 0），成都武侯祠返回 **401 条**（住宿 214）。带班出行前先确认哪些条件，一眼就有答案。
+3. **在「幽州涿郡」点开「客流与周边」**，切换工作日与节假日，比较各站日均客流和高峰时段，展开原文核对依据。向下查看周边设施，对照「益州成都」。同样在 1 公里半径内，涿州敕建三义宫的餐饮检索返回 3 条、住宿 0 条，成都武侯祠博物馆分别为 401 条和 214 条。
 4. **切到「东坡志 · 苏轼」读「黄州赤鼻矶」**：结合长江上下游位置与“人道是”词句辨析两处赤壁；点封面 **「赏画 · 全图册」** 或正文插画可进入 14 幅统一沉浸画册（扉页青绿山水 + 13 站插画），键盘左右键或触控滑动翻页，一键跳读任意一站。
 
 | 高德街道模式（默认） | 高德卫星影像 | 高德夜读模式 |
@@ -68,8 +82,11 @@ flowchart LR
   AMapWS <--> Cache[".cache/amap-http/\n（离线可重放，不入库）"]
   Engine --> Data["public/data/chapters.json\n+ 纯矢量 SVG 二维码"]
   Data --> App["零框架原生前端\nHTML / CSS / ES Modules / SVG"]
-  App -->|"按需动态 import()"| LiveMap["高德 JS API 2.0 + Loca 2.0\n街道 / 卫星 / 夜读 + 航拍与轨迹"]
-  App -->|"按需动态 import()"| Modules["gallery.js / qianyu.js / paper-map.js"]
+  App -->|"封面预加载，选卷显示"| LiveMap["高德 JS API 2.0\n街道 / 卫星 / 夜读"]
+  LiveMap -->|"可选动效"| Loca["Loca 2.0"]
+  Slots["data/qianyu-slots.json"] -->|"构建"| Qianyu["public/data/qianyu.json"]
+  Qianyu -->|"选卷后加载"| App
+  App -->|"按需加载"| Modules["gallery.js / qianyu.js"]
 ```
 
 ### 高德开放平台能力矩阵
@@ -83,11 +100,11 @@ flowchart LR
 | **个人专属地图 `/rest/wia/mcp/schema`** | 数据构建 | 按卷生成高德个人地图 `amapuri://` 链接，并本地输出 `< 5 KiB` 纯矢量 SVG 二维码（两卷各含 8 / 5 点位）。 |
 | **JS API 2.0 + Loca 2.0** | 在线交互 | 街道 / 卫星 / 夜读三模式切换、紧凑编号点标避让（放大至 `zoom >= 7.5` 展开全名）、动态人物头像与脉冲光轨、1 km / 500 m 双半径圈、360° 环绕与 52° 三维俯仰切换。 |
 | **高德 URI Scheme** | 实地研学 | 生成单站导航、打车（不强制写入起点）与网页版标记链接，交由用户在客户端确认真实行程。 |
-| **高德千舆（预留导入）** | 可选扩展 | 按卷生成省积分提问，支持在浏览器本地校验导入 JSON（强制标记“来源待核”或“示例数据”，不覆盖基线检索计数）。 |
+| **高德千舆** | 研学选点 | 展示两卷各站客流、高峰时段和原文。支持按卷复制提问、在本机导入 JSON。周边检索计数保持独立。 |
 
 ### 关键工程与算法设计
 
-- **零构建框架依赖与极致首屏体积**：前端全部采用原生 HTML、CSS、ES Modules 与 SVG，无 React / Vue / Webpack 打包层；重模块（`online-map.js`、`gallery.js`、`qianyu.js`、`paper-map.js`）全部通过 `import()` 按需加载。首屏 HTML + CSS + 主 JS + 章节 JSON 经 Brotli-11 压缩合计 **33.9 KiB**（严格控制在 35 KiB 预算以内）。
+- 前端使用原生 HTML、CSS、ES 模块与 SVG。地图场景、图册和导入工具按需加载，`scripts/taste-gate.mjs` 检查首屏文本的 Brotli 传输预算。
 - **确定性高德构建引擎（`src/amap-deterministic-engine.mjs`）**：围绕七类真实踩坑建立结构化防线与属性测试：
   1. 指定参访点 `poiId` 与行政区约束在候选重排与无效条目混入下不误绑；
   2. 清洗高德空数组 `[]` / 空白字符串陷阱，区分“缺失（`null`）”与“真实零值（`0 ℃`、`0` 分）”，地址归一化满足幂等性 `N(N(x)) = N(x)`；
@@ -100,9 +117,8 @@ flowchart LR
   - 按年代模式下，标记严格落在真实年差比例位置 `(year - first) / span`，利用奇偶双排夹逼算法确保任意样本下同排标签间距 `>= 122 px` 且不越界；
   - `createNarrator` 通过引用身份隔离机制，避免浏览器取消朗读后迟到或同步触发的 `onend`/`onerror` 误跳过站点或卡死自动播放。
 - **统一全图册弹窗（`public/gallery.js`）**：基于原生 `<dialog>` 实现 14 幅画面共用查看器，包含防重入守卫、键盘左右/Home/End/Esc 与触控滑动翻页、图片加载失败重试，以及在不扰动阅读位置的前提下按需跳读对应站。
-- **离线备用地形图（`public/paper-map.js`）**：当无浏览器 Key 或在线底图加载失败时自动回退至 Natural Earth 1:5000 万现代地形与水系示意，具备自适应经纬网、动态比例尺与 54 候选框标签避碰布局。
-- **预览服务压缩与缓存（`scripts/serve.mjs`）**：按需异步 Brotli / Gzip 压缩、合并并发压缩请求，结合 `ETag` 实现 304 协商缓存，普通刷新大幅降低传输量；仅在本地回环预览从 `.env` 动态注入浏览器配置，隔离服务端构建 Key。
-- **全分辨率视觉素材工程**：定制负形山河印（`seal-96.webp`）、`Ma Shan Zheng` 题字字体子集（10 KiB）、24 份素材全分辨率 WebP 编码优化（共 **1,405,038 字节**，较原素材目录缩小 `54.20%`，最低 SSIM `0.950489`）。
+- `public/amap-loader.js` 让封面和阅读器共用同一 SDK 请求。`public/online-map.js` 等待高德的 `complete` 事件后显示地图，超时可点「重新加载地图」。Loca 动效在后台加载，失败时保留高德地图、站点和行迹。切换卫星时保留可操作的街道图，等影像图层完成加载再切换。等待超过 10 秒可以重试，也可以随时切回街道或夜读。
+- `scripts/serve.mjs` 按需使用 Brotli 或 Gzip 压缩，合并并发压缩请求，用 `ETag` 支持 304 协商缓存。
 
 ---
 
@@ -111,67 +127,60 @@ flowchart LR
 ### 自动化验证
 
 ```bash
-# 运行全部单元与属性测试（覆盖数据引擎、时间轴、备用地图布局与预览服务）
-node --test --experimental-test-coverage --test-coverage-include="**/amap-deterministic-engine.mjs" \
-  tests/deterministic-engine.test.mjs \
-  tests/engine-properties.test.mjs \
-  tests/timeline-properties.test.mjs \
-  tests/paper-map-properties.test.mjs \
-  tests/preview-server.test.mjs
-
-# 文案、字号、配色、素材与 Brotli 传输预算门禁
+# 运行单元与属性测试，检查文案、素材和传输预算
+node --test tests/*.test.mjs
 node scripts/taste-gate.mjs
 
-# 离线缓存重放构建（零网络请求）
+# 已有完整缓存时可离线重建
 node scripts/enrich-and-build.mjs --offline
 
-# Playwright 端到端冒烟测试（默认测试本地 8788；也可传入线上 URL）
+# 需 Python Playwright 和 Google Chrome。冒烟测试需要先启动本地预览
 python tests/atlas_smoke.py
-python tests/atlas_smoke.py https://lucianaib2004.github.io/shanhe-youji/
+python scripts/benchmark-preview.py --runs 7 --tour
 ```
 
-当前实测结果：**29/29 测试通过**（`amap-deterministic-engine.mjs` 行/函数覆盖率 `100.00%`、分支覆盖率 `90.67%`），`taste-gate.mjs` 返回 `GATE: PASS`，离线重建命中 `104` 份缓存 / `0` 次网络请求（`45 ms`），本地与线上 `atlas_smoke.py` 均通过（含 14 幅图册解码、双击防重入、按年代/等距切换、XSS 字面量导入、7 种视口及失败回退）。
+冒烟测试和性能基准均使用 `tests/amap-stub.js` 模拟高德 JS API。测试覆盖地图初始化、模式切换、失败重试、行迹播放、图册、导入和移动端布局。基准只测本地资源与界面响应。真实地图需另行检查瓦片加载、授权和交互，手机导航与打车入口也需单独验证。
 
 ### 诚实说明数据边界
 
 - **关于周边检索数字**：高德 `v3/place/around` 的 `count` 按直线半径 1 公里统计，分类可能交叉，明细可能少于计数（例如涿州三义宫餐饮计数 3、返回明细 2）；**无法**直接等同于步行可达范围、真实客流或团体接待能力。
 - **关于古行时间估算**：采用参访点球面直线距离 `× 1.32 ÷ 假设日行速度`（刘备 24 km/日、苏轼 28 km/日，最短半天），仅用于课堂讨论距离尺度，未考虑水路、战乱、停驻与古道改道。
 - **关于苏轼卷个人地图标题**：已移除早期 `19.5°` 旧标题覆盖，按当前标题 `从北纬 36° 到 19.7°，跟着苏轼读山河` 增量重签了苏轼卷高德个人地图二维码（`polymericId: mcp_e20334571ab84f47989eeb2cc020e4ac`）。
-- **关于千舆指标与 100× 合并**：当前打包千舆指标为 **0 条**（等待实采校验）；100× 仅指模拟测试中 100 个同城并发天气查询被合并为 1 次 `fetch`，不代表公网整体加速 100 倍。
-- **关于源码分支隔离**：`main` 分支保持零密钥（`public/amap-runtime-config.js` 为空对象 `{}`）；线上 `gh-pages` 仅配置了用于浏览器端地图展示的 JSAPI 配置。
+- 千舆资料来自用户提供的原文。客流与画像覆盖 2026 年 12 月 15 日至 21 日，各站范围为点位直线半径 1 公里。日均网格人次、去重设备数和景点入园人数是不同指标。原文中的 POI 统计日期为 12 月 23 日和 24 日，与 12 月 13 日高德开放平台周边快照分开保留。
+- 打开「千舆导入」，粘贴 JSON 或选择含有 JSON 的 UTF-8 文本文件（.txt / .json），核对后点「导入并查看」。导入按站点替换，页面在当前浏览器保存。回执列出变化站数，只有一站变化时会直接定位。点「恢复本卷原始数据」恢复作品数据。
+- 图表只比较同一统计期、相同半径下的同类日均值。工作日与节假日共用刻度，地图全程视野中的橙色圆按面积表示客流。原文称涿郡“八点中最低”，与同批日均数字存在出入，原文保留待核。
 
 ---
 
 ## 五、本地运行与目录结构
 
-需要 Node.js（推荐 20+）。仅浏览已构建的数据与页面无需安装前端依赖；若需重建高德个人地图二维码，需安装构建依赖 `qrcode`。
+在源码根目录（参赛工作区下的 `geo-history-ai/`）操作。预览已构建的页面需要 Node.js 和联网浏览器，无需安装前端依赖。重建二维码还需要在本目录运行 `npm install --no-save --package-lock=false qrcode@1.5.4`。仓库不包含本地请求缓存，首次重建需要独立的 Web 服务 Key。
 
-```bash
-# 1. 启动本地预览（默认监听 http://127.0.0.1:8788/）
-node scripts/serve.mjs --port 8788
+1. 在当前目录的 `.env` 或启动进程环境中设置高德 Web 端（JS API）专用的 `AMAP_JSAPI_KEY`。本地调试如需安全码，使用 `AMAP_SECURITY_JS_CODE`。修改后重启服务。
+2. 运行 `node scripts/serve.mjs --port 8788`，打开 [本机预览](http://127.0.0.1:8788/)。从封面选择人物，即可查看高德地图。也可[直达刘备卷客流对照](http://127.0.0.1:8788/?station=zhuo-161&view=flow)。
+3. 修改史料、题目或千舆原文后，已有完整请求缓存时运行 `node scripts/enrich-and-build.mjs --offline`。新增地点需在构建进程中设置独立的 Web 服务 Key `AMAP_MAPS_API_KEY`，再省略 `--offline` 运行。联网采集可能消耗配额。
 
-# 2. 若需开启本地高德街道 / 卫星 / 夜读三维底图，在项目根目录创建 .env：
-#    AMAP_JSAPI_KEY=你的Web端JSAPI_Key
-#    （可选）AMAP_SECURITY_JS_CODE=你的安全密钥
+启动时若提示两个平台使用相同的 Key，请核对 Web 端（JS API）与 Web 服务的配置。[高德错误码说明](https://lbs.amap.com/api/webservice/guide/tools/info) 中的 `10009` 表示 Key 与请求平台不匹配。
 
-# 3. 修改史料或题目后离线重建数据包
-node scripts/enrich-and-build.mjs --offline
-```
+预览服务只监听本机地址，注入的安全码对浏览器可见。静态部署时通过发布环境为 `public/amap-runtime-config.js` 中的 `window.__AMAP_RUNTIME_CONFIG__` 提供浏览器 `key` 和代理地址 `serviceHost`，由代理在服务端附加安全码。仓库中的默认配置为空，不要把 Web 服务 Key 或安全码写入公开文件。
 
 ```text
 .
 ├── data/
 │   ├── chapters-seed.json       # 策展源数据（人物、文献、题目、现代检索词）
-│   └── qianyu-slots.json        # 高德千舆汇总数据槽位（当前 0 条，待实采）
+│   └── qianyu-slots.json        # 用户提供的两卷 13 站千舆原文，来源待核
 ├── public/                      # 纯静态站点（GitHub Pages 发布来源，全相对路径）
 │   ├── index.html / styles.css  # 入口结构与宋画/夜读双套视觉系统
 │   ├── app.js                   # 主阅读器、时间轴联动与状态管理
-│   ├── online-map.js            # 按需加载：高德 JS API 2.0 + Loca 2.0 场景
+│   ├── amap-loader.js           # 封面预加载高德 SDK，复用在途请求
+│   ├── online-map.js            # 高德 JS API 2.0 场景和可选 Loca 动效
 │   ├── timeline.js              # 按年代/等距排布与语音讲解状态机
 │   ├── gallery.js               # 统一全图册赏画弹窗（14 幅）
-│   ├── paper-map.js             # 离线备用地形水系图与标签避碰布局
 │   ├── qianyu.js                # 千舆 JSON 校验与浏览器本地预览导入
-│   ├── data/chapters.json       # 确定性构建输出数据包
+│   ├── qianyu-metrics.js        # 提取有明确口径的客流指标
+│   ├── qianyu-view.js           # 客流图表与本站原文
+│   ├── data/chapters.json       # 章节、参访点、周边检索与驾车快照
+│   ├── data/qianyu.json         # 按站点保存的千舆数据，选卷后加载
 │   └── assets/                  # WebP 插画、品牌印章、字体子集与矢量二维码
 ├── src/
 │   └── amap-deterministic-engine.mjs  # 确定性高德构建、限流、合并与缓存引擎
@@ -188,7 +197,7 @@ node scripts/enrich-and-build.mjs --offline
 
 ## 六、视觉素材与来源致谢
 
-- **地形与水系参照**：[Natural Earth](https://www.naturalearthdata.com/) 1:5000 万阴影地形与物理矢量资料（备用离线视图，参见[使用条款](https://www.naturalearthdata.com/about/terms-of-use/)）。
+- 底图与卫星影像由[高德开放平台](https://lbs.amap.com/)提供。
 - **题字字体**：[Ma Shan Zheng](https://github.com/googlefonts/mashanzheng) 子集，授权见 `public/assets/brand/OFL.txt`。
 - **史料引文**：来自《三国志》及裴松之注、《宋史》、苏轼诗文与李白诗作（均附维基文库链接可回查）。
 
@@ -201,3 +210,5 @@ node scripts/enrich-and-build.mjs --offline
 - **站点插画**：围绕两卷 13 站绘制独立构图（桃园、徐州、许都、隆中、长坂、荆州、成都、白帝城、西湖、密州、赤鼻矶、惠州、儋州），文字与标记统一由网页叠加。
 
 </details>
+
+构建千舆画像见 [数据口径](docs/qianyu-evidence.md)。编辑 [.agents/skills/story-atlas/SKILL.md](.agents/skills/story-atlas/SKILL.md) 后运行 node scripts/sync-story-skill.mjs 同步网页下载版。

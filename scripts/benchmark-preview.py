@@ -8,7 +8,8 @@ Requires Python Playwright and Google Chrome.
 
 With --tour, after the cover reload the browser also opens the first chapter
 and visits each station once. Click timings include story image decoding and
-two animation frames. The first click also waits for both map layer responses.
+two animation frames. The first click waits for the application's markers
+on a simulated JSAPI map. The benchmark excludes live tiles, WebGL and Loca.
 """
 import argparse
 import json
@@ -21,9 +22,14 @@ import subprocess
 from playwright.sync_api import sync_playwright
 
 
+AMAP_STUB = Path(__file__).resolve().parents[1] / 'tests/amap-stub.js'
+
+
 def measure_preview(browser, project, tour=False):
     # Each trial has a fresh server, a fresh browser context and then a regular refresh.
     env = {key: value for key, value in os.environ.items() if not key.startswith('AMAP_')}
+    # Override local .env too. Playwright network routes disable Chrome's HTTP cache.
+    env.update(AMAP_JSAPI_KEY='benchmark-only', AMAP_SECURITY_JS_CODE='benchmark-only')
     proc = subprocess.Popen(
         ['node', str(project / 'scripts' / 'serve.mjs'), '--port', '0'],
         env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding='utf-8',
@@ -46,6 +52,7 @@ def measure_preview(browser, project, tour=False):
 
 
 def measure_page(page, url, tour):
+    page.add_init_script(path=AMAP_STUB)
     page.add_init_script("""
         new PerformanceObserver(list => {
           window.benchmarkLargestPaint = list.getEntries().at(-1).startTime;
@@ -116,12 +123,10 @@ def measure_page(page, url, tour):
                     button.click();
                     await document.querySelector('#deckMediaBox img').decode();
                     if (!durations.length) {
-                        for (const name of ['relief.webp', 'waterways.svg']) {
-                            const url = new URL('./assets/media/' + name, location.href).href;
-                            while (!performance.getEntriesByName(url).length) {
-                                if (performance.now() - start > 5000) throw Error('Missing layer: ' + name);
-                                await frame();
-                            }
+                        while (!window.testMap || !document.querySelector('#mapStatus[hidden]')
+                               || !document.querySelector('#amapWorld .star-beacon.is-active')) {
+                            if (performance.now() - start > 5000) throw Error('Map markers not ready');
+                            await frame();
                         }
                     }
                     await frame();
@@ -188,7 +193,8 @@ def main():
                     for key in rows[0][phase]}
             for phase in rows[0]
         }
-    print(json.dumps({'chrome': version, 'runsPerProject': args.runs, 'median': result}, indent=2))
+    print(json.dumps({'chrome': version, 'map': 'simulated JSAPI', 'runsPerProject': args.runs,
+                      'median': result}, indent=2))
 
 
 if __name__ == '__main__':

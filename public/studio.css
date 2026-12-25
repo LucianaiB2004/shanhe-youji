@@ -1,0 +1,53 @@
+body:has(#studio[open]) { overflow:hidden; }
+#studio {
+  max-width:none; max-height:none; width:100%; height:100dvh;
+  margin:0; border:none; border-radius:0; overflow:auto;
+  background:linear-gradient(108deg,#faf5e6 2%,#faf5e6e3 32%,#fcf4e544 81%),
+    url("./assets/media/overture-shanshui-1536.webp") center /cover fixed;
+}
+#studio :is(header,header strong,.studio-actions,.studio-line,.studio-modes) {display:flex; align-items:center; gap:12px;}
+#studio header, .studio-line {justify-content:space-between;}
+#studio header { background:#fffdf4db; padding:15px 5vw; border-bottom:1px solid var(--rule); }
+#studio main { width:min(90%,1280px); min-height:calc(100dvh - 78px); margin:auto; padding:4vh 0; display:grid; grid-template-columns:4fr 5fr; gap:6vw; align-items:center; }
+#studio section { min-width:0; }
+#studio small {display:block; font-size:13px; color:var(--ink-soft); }
+.studio-intro small {letter-spacing:.2em; font-weight:bold;}
+#studio h1 { margin:14px 0; font:700 clamp(38px,5vw,76px)/1.32 var(--serif); color:var(--jade); }
+#studio p {font:500 clamp(16px,1.4vw,21px)/1.85 var(--serif); }
+#studio #studio-hint, #studio details p {font:15px/1.8 var(--sans); max-width:400px;}
+#studio details { margin-top:20px; color:var(--jade); }
+#studio button, #studio select, #studio a {
+  padding:8px 12px; font:600 14px/1.5 var(--sans); color:var(--jade); border:1px solid #28584c59;
+  background:#fffdf2db; border-radius:5px; white-space:nowrap;
+}
+#studio a { text-decoration:none; border:none; background:none; padding-inline:2px; }
+#studio button:hover, #studio a:hover {color:var(--gold); text-decoration:underline;}
+#studio [aria-pressed=true], #studio #copySkill {color:white; background:var(--jade);}
+#studio #readStory {color:white; background:var(--gold); margin-left:auto;}
+.studio-modes {margin-top:30px;}
+.studio-edit {
+  background:#fffdf6f7; padding:clamp(18px,2.4vw,36px); border:1px solid #a998755c;
+  box-shadow:0 12px 44px #32251018; border-radius:8px; display:grid; gap:14px; grid-template-columns:100%;
+}
+#studio h2 {font:650 24px var(--serif); margin:0;}
+#studio select {flex:1; min-width:0; text-overflow:ellipsis;}
+#studio textarea {display:block; width:100%; height:155px; background:#f6f4e9; border:1px solid var(--rule); padding:12px; border-radius:4px; font:14px/1.75 Consolas,monospace; color:#21483c; resize:vertical;}
+#studio #draft {height:clamp(250px,43dvh,540px);}
+#studioResult { font-size:14px; color:var(--jade); overflow-wrap:anywhere;}
+#studioResult.invalid {color:var(--gold);}
+@media(max-width:900px) {
+  #studio main {grid-template-columns:1fr; gap:24px; padding:24px 0;}
+  .studio-intro {background:#faf5e6be; padding:18px;}
+  #studio h1 {font-size:38px;}
+  #studio .studio-modes {margin-top:14px;}
+  #studio .studio-edit {padding:14px; gap:10px;}
+  #studio :is(header,header strong,.studio-actions,.studio-line,.studio-modes) {gap:6px; font-size:13px;}
+  #studio button, #studio select, #studio a {font-size:13px; padding:7px 5px;}
+  #studio h2 {font-size:19px;}
+  #studio .studio-actions {flex-wrap:wrap;}
+}
+@media(max-width:405px) {
+  #studio #readStory {width:100%;}
+  #studio header img {display:none;}
+  #studio h1 {font-size:33px;}
+}

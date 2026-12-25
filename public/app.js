@@ -1,8 +1,9 @@
+import { loadSdk } from './amap-loader.js';
 import { createNarrator, railWidth, timelineStops, travelMs } from './timeline.js';
 
 const RUNTIME_CFG = window.__AMAP_RUNTIME_CONFIG__ || {};
 
-let APP_DATA = null;
+let APP_DATA = null, published;
 let chapterIdx = 0;
 let eventIdx = 0;
 let phaseFilter = 'ALL';
@@ -27,14 +28,16 @@ let orbitAngle = 0;
 const solvedChallenges = new Set();
 let localQianyuSlots = {};
 try {
-  localQianyuSlots = JSON.parse(localStorage.getItem('gh-qianyu-v3') || '{}') || {};
+  const saved = JSON.parse(localStorage.getItem('gh-qianyu-v3') || '{}');
+  // The previous version persisted its format example as if it were a report.
+  localQianyuSlots = Object.fromEntries(Object.entries(saved).filter(([, slot]) =>
+    slot && slot.source !== 'demo' && !/演示数据，可替换为千舆真实输出/.test(slot.ancientVsModernGapInsight)));
 } catch {}
 
 // AMap + Loca 2.0 Engine Refs
-let scene, map, locaContainer, streetLayer, satelliteLayer, roadNetLayer;
+let scene, map;
+let loadingMap = false;
 let mountedChapterId = null;
-let vectorMode = true;
-let onlineLoad = null;
 
 // DOM Refs
 const htmlEl = document.documentElement;
@@ -71,45 +74,24 @@ function updateMedalHud() {
   medalCountText.textContent = `${solved}/${quizzes.length}`;
 }
 
-async function bootSpatialWorld() {
-  const { createScene } = await import('./online-map.js');
-  scene = await createScene(RUNTIME_CFG, stopDroneOrbit, (index) => {
-    haltPlayback();
-    jumpToStation(index);
-  });
-  ({ map, locaContainer, streetLayer, satelliteLayer, roadNetLayer } = scene);
-}
+const mapWorld = document.getElementById('amapWorld');
+const mapStatus = document.getElementById('mapStatus');
+const retryMap = document.getElementById('retryMapBtn');
 
-const atlasSvg = document.getElementById('vectorWorldSvg');
-const atlasPanel = document.getElementById('vectorWorldFallback');
-let paper;
-
-function drawVectorWorld() {
-  if (vectorMode) paper?.draw();
-}
-
-function setMapControls() {
-  const online = !vectorMode && !!map;
-  for (const id of ['orbitCameraBtn', 'pitchToggleBtn', 'radarRingBtn']) {
-    const button = document.getElementById(id);
-    button.hidden = !online;
-    if (!button.dataset.onlineTitle) button.dataset.onlineTitle = button.title;
-    button.title = online ? button.dataset.onlineTitle : '在线地图可用时开启';
+function showMapStatus(message, failed = false) {
+  mapWorld.inert = !!message;
+  mapWorld.setAttribute('aria-busy', String(!!message && !failed));
+  mapStatus.hidden = !message;
+  document.getElementById('mapMessage').textContent = message;
+  retryMap.hidden = !failed;
+  for (const id of ['orbitCameraBtn', 'pitchToggleBtn', 'radarRingBtn', 'fitChinaBtn']) {
+    document.getElementById(id).hidden = !!message;
   }
 }
 
-function activateVectorWorld(tagText) {
-  vectorMode = true;
-  atlasPanel.classList.add('is-active');
-  document.getElementById('amapWorld').setAttribute('inert', '');
-  hudEngineTag.textContent = tagText;
-  setMapControls();
-  drawVectorWorld();
-}
-
 function mountChapter3DScene() {
-  if (vectorMode || !scene) return drawVectorWorld();
-  map?.resize();
+  if (!scene) return;
+  map.resize();
   scene.mount(ch(), eventIdx);
   mountedChapterId = ch().id;
   sync3DSceneHighlight(false);
@@ -117,12 +99,11 @@ function mountChapter3DScene() {
 }
 
 function fitFullChapterHorizon() {
-  if (vectorMode) paper?.reset();
-  else scene?.fit(visibleStationIndices());
+  scene?.fit(visibleStationIndices());
 }
 
 function flyCameraToStation(stationObj) {
-  if (vectorMode || !map) return;
+  if (!map) return;
   const [lng, lat] = stationObj.coordinates;
   map.setZoomAndCenter(13.4, [lng, lat], false, 780);
   if (isPitched) {
@@ -131,80 +112,77 @@ function flyCameraToStation(stationObj) {
 }
 
 function sync3DSceneHighlight(flyTo, keepTrail = false) {
-  if (vectorMode || !scene) return drawVectorWorld();
+  if (!scene) return;
   const refIdx = !document.getElementById('hpanel-radar').hidden ? referenceIndex : -1;
   scene.sync(ch(), eventIdx, visibleStationIndices(), showRadarRing, refIdx, keepTrail);
   if (flyTo) flyCameraToStation(ev());
 }
 
-async function applyTerrainLens(lensName) {
-  if (playing) haltPlayback();
-  currentLens = lensName;
-  htmlEl.dataset.lens = lensName;
-
-  document.querySelectorAll('[data-set-lens]').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.setLens === lensName);
-    btn.setAttribute('aria-pressed', String(btn.dataset.setLens === lensName));
-  });
+// Only the latest selection is applied when the shared map finishes loading.
+async function displayMap() {
+  if (reader.hidden || loadingMap) return;
   if (!RUNTIME_CFG.key) {
-    stopDroneOrbit();
-    locaContainer?.animate.stop();
-    await ensurePaperAtlas();
-    activateVectorWorld(lensName === 'cosmos' ? '夜读备用图 · 需配置高德 JSAPI Key' : '备用底图 · 需配置高德 JSAPI Key');
+    showMapStatus('高德地图缺少 AMAP_JSAPI_KEY，请检查站点配置。', true);
     return;
   }
-  if (reader.hidden) return;
-  if (!onlineLoad) onlineLoad = bootSpatialWorld();
-  hudEngineTag.textContent = '正在载入高德底图…';
+  loadingMap = true;
   try {
-    await onlineLoad;
-  } catch {
-    onlineLoad = null;
-    if (currentLens === lensName) {
-      stopDroneOrbit();
-      await ensurePaperAtlas();
-      activateVectorWorld('在线底图未就绪 · 备用视图');
+    if (!scene) {
+      showMapStatus('正在连接高德地图…');
+      const [AMapRef, { createScene }] = await Promise.all([loadSdk(RUNTIME_CFG), import('./online-map.js')]);
+      if (reader.hidden) return;
+      showMapStatus('正在载入高德底图…');
+      scene = await createScene({
+        AMapRef, key: RUNTIME_CFG.key,
+        positions: visibleStationIndices().map(i => ch().events[i].coordinates),
+        onDrag: stopDroneOrbit,
+        onSelect(index) {
+          haltPlayback();
+          jumpToStation(index);
+        },
+      });
+      map = scene.map;
     }
-    return;
-  }
-  if (currentLens !== lensName || reader.hidden) {
-    if (vectorMode || reader.hidden) locaContainer?.animate.stop();
-    return;
-  }
-  try {
-    vectorMode = false;
-    atlasPanel.classList.remove('is-active');
-    document.getElementById('amapWorld').removeAttribute('inert');
-    setMapControls();
-    hudEngineTag.textContent =
-      lensName === 'satellite' ? '高德卫星影像 · GCJ-02' : lensName === 'cosmos' ? '高德夜读地图 · GCJ-02' : '高德街道地图 · GCJ-02';
-    locaContainer?.animate.start();
-    if (lensName === 'satellite') {
-      streetLayer?.hide();
-      satelliteLayer?.show();
-      roadNetLayer?.show();
-      if (isPitched) map.setPitch(42, true);
-    } else {
-      satelliteLayer?.hide();
-      roadNetLayer?.hide();
-      streetLayer?.show();
-      if (isPitched) map.setPitch(46, true);
-    }
+    if (reader.hidden) return;
+    scene.setLens(currentLens);
+    if (isPitched) map.setPitch(currentLens === 'satellite' ? 42 : 46, true);
     if (mountedChapterId !== ch().id) {
       mountChapter3DScene();
     } else {
-      map?.resize();
+      map.resize();
       sync3DSceneHighlight(false);
     }
+    syncFlowMap();
+    scene.setActive(true);
+    showMapStatus('');
   } catch {
     stopDroneOrbit();
-    await ensurePaperAtlas();
-    activateVectorWorld('在线底图未就绪 · 备用视图');
+    scene?.destroy();
+    scene = map = mountedChapterId = null;
+    mapWorld.replaceChildren();
+    showMapStatus('高德地图加载失败，请检查网络和地图授权。', true);
+  } finally {
+    loadingMap = false;
   }
 }
 
+retryMap.addEventListener('click', () => {
+  if (RUNTIME_CFG.key) displayMap();
+  else location.reload();
+});
+window.addEventListener('online', () => {
+  if (!reader.hidden && !scene && RUNTIME_CFG.key) displayMap();
+});
 document.querySelectorAll('[data-set-lens]').forEach((btn) => {
-  btn.addEventListener('click', () => applyTerrainLens(btn.dataset.setLens));
+  btn.addEventListener('click', () => {
+    if (playing) haltPlayback();
+    currentLens = htmlEl.dataset.lens = btn.dataset.setLens;
+    for (const option of document.querySelectorAll('[data-set-lens]')) {
+      option.classList.toggle('is-active', option === btn);
+      option.setAttribute('aria-pressed', String(option === btn));
+    }
+    displayMap();
+  });
 });
 
 function startDroneOrbit() {
@@ -277,16 +255,6 @@ const compareToggle = document.getElementById('toggleBenchmarkBtn');
 
 let referenceIndex = -1;
 
-function syncReferenceMarker() {
-  const visible = !document.getElementById('hpanel-radar').hidden;
-  for (const node of atlasSvg.querySelectorAll('[data-vnode]')) {
-    node.classList.toggle('is-reference', visible && Number(node.dataset.vnode) === referenceIndex);
-  }
-  if (!vectorMode && scene && APP_DATA) {
-    scene.sync(ch(), eventIdx, visibleStationIndices(), showRadarRing, visible ? referenceIndex : -1);
-  }
-}
-
 function renderComparison() {
   const current = ev();
   const others = ch().events.filter((item) => item !== current);
@@ -295,7 +263,7 @@ function renderComparison() {
     || others[0];
   const compare = showBenchmarkOverlay && reference;
   referenceIndex = compare ? ch().events.indexOf(reference) : -1;
-  syncReferenceMarker();
+  sync3DSceneHighlight(false);
   compareToggle.hidden = !reference;
   compareToggle.textContent = compare ? '只看本站' : '对比另一站';
   compareToggle.setAttribute('aria-pressed', String(!!compare));
@@ -359,34 +327,33 @@ const resumeButton = document.getElementById('enterDirectBtn');
 const fullscreen = document.getElementById('fullscreenBtn');
 const appreciate = document.getElementById('appreciateBtn');
 
-async function ensurePaperAtlas() {
-  if (!paper) {
-    const { createPaperAtlas } = await import('./paper-map.js');
-    paper ??= createPaperAtlas({
-      reader, atlasPanel, atlasSvg, escapeHtml, syncReferenceMarker,
-      state: () => ({ chapter: ch(), eventIdx, visible: visibleStationIndices() }),
-      onSelect: (i) => { haltPlayback(); jumpToStation(i); },
-    });
-  }
-}
-
-async function openBook(index, station = 0) {
+function openBook(index, station = 0, draft) {
   overtureVeil.hidden = true;
   reader.hidden = false;
   if (index != null) {
     setDeckCollapsed(false);
     selectHoloTab(holoTabs[0]);
+    if (draft) APP_DATA.chapters[index] = draft;
     switchChapter(index, station);
   }
-  if (RUNTIME_CFG.key) {
-    applyTerrainLens(currentLens);
-  } else {
-    await ensurePaperAtlas();
-    drawVectorWorld();
-  }
-  if (reader.hidden) return;
+  displayMap();
+  loadReports();
   document.getElementById('reopenOvertureBtn').focus({ preventScroll: true });
 }
+
+const createButton = document.getElementById('createStory');
+async function showStudio() {
+  haltPlayback();
+  stopVoiceNarration();
+  stopDroneOrbit();
+  try {
+    const { openStudio } = await import('./studio.js');
+    openStudio(chapter => openBook(published.length, 0, chapter));
+  } catch {
+    window.alert('创作页暂时无法加载，请刷新重试。');
+  }
+}
+createButton.onclick = showStudio;
 
 function renderOvertureCards() {
   const box = document.getElementById('overtureRouteCards');
@@ -413,7 +380,7 @@ document.getElementById('reopenOvertureBtn').addEventListener('click', () => {
   haltPlayback();
   stopVoiceNarration();
   stopDroneOrbit();
-  locaContainer?.animate.stop();
+  scene?.setActive(false);
   reader.hidden = true;
   overtureVeil.hidden = false;
   resumeButton.hidden = false;
@@ -442,7 +409,7 @@ async function openGallery() {
   stopVoiceNarration();
   stopDroneOrbit();
   const { showGallery } = await import('./gallery.js');
-  showGallery(APP_DATA.chapters, reader.hidden ? undefined : ev().id, (chapter, station) => {
+  showGallery(published, reader.hidden ? undefined : ev().id, (chapter, station) => {
     if (chapter == null) {
       if (!reader.hidden) document.getElementById('reopenOvertureBtn').click();
       return;
@@ -465,19 +432,25 @@ document.getElementById('medalOrb').addEventListener('click', () => {
 function renderChapterGlider() {
   const nav = document.getElementById('chapterGlider');
   nav.innerHTML = '';
-  APP_DATA.chapters.forEach((c, idx) => {
+  published.forEach((c, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'glider-tab';
     if (idx === chapterIdx) btn.setAttribute('aria-current', 'true');
     btn.dataset.chapter = c.id;
-    btn.innerHTML = '<i class="route-portrait" aria-hidden="true"></i>' + escapeHtml(c.shortTitle);
+    btn.innerHTML = '<i class="route-portrait" aria-hidden="true"></i>' + '<span>' +
+      escapeHtml(c.shortTitle.split('·')[0]) + '· </span>' + escapeHtml(c.protagonist.name);
     btn.addEventListener('click', () => {
       switchChapter(idx);
       nav.children[idx].focus({ preventScroll: true });
     });
     nav.appendChild(btn);
   });
+  const skill = document.createElement('button');
+  skill.className = 'glider-tab-skill';
+  skill.textContent = ch().custom ? '编辑 · Skill' : '创作 · Skill';
+  skill.onclick = showStudio;
+  nav.append(skill);
 }
 
 function switchChapter(newIdx, station = 0) {
@@ -485,10 +458,11 @@ function switchChapter(newIdx, station = 0) {
   stopSpeechOnly();
   stopDroneOrbit();
   chapterIdx = newIdx;
+  reader.classList.toggle('custom', !!ch().custom);
+  referenceIndex = -1;
   comparisonId = null;
   eventIdx = station;
   phaseFilter = 'ALL';
-  paper?.reset(false);
   renderChapterGlider();
   updateMedalHud();
   renderPhaseChips();
@@ -547,7 +521,7 @@ function buildConstellationNodes() {
     btn.setAttribute('aria-label', btn.title);
     btn.innerHTML =
       `<span class="star-stop__dot"></span>` +
-      `<span class="star-stop__label">${item.year} · ${escapeHtml(item.ancientPlace)}</span>`;
+      `<span class="star-stop__label">${escapeHtml(item.timelineLabel ?? item.year)} · ${escapeHtml(item.ancientPlace)}</span>`;
     btn.addEventListener('click', () => {
       haltPlayback();
       jumpToStation(idx);
@@ -646,23 +620,31 @@ function renderHoloDeck() {
   const poi = currEv.resolvedPoi || {};
   // 时间与参访点
   hudCoordReadout.textContent = `${currEv.coordinates[0].toFixed(4)}°E, ${currEv.coordinates[1].toFixed(4)}°N`;
-  const w = currEv.liveWeather;
-  hudWeatherReadout.textContent = w ? `${w.city} · ${w.weather} ${w.temperatureC == null ? '气温未记录' : w.temperatureC + '℃'} · ${w.reportTime?.slice(0, 10) || ''} 快照` : '';
+  import('./weather.js').then(m => m.updateWeather(ev())).catch(() => {
+    hudWeatherReadout.textContent = '天气服务暂不可用';
+  });
   document.getElementById('chronosNowLabel').textContent =
     `${String(eventIdx + 1).padStart(2, '0')} / ${String(currCh.events.length).padStart(2, '0')} · ${currEv.yearLabel}`;
 
   // Do not substitute another station’s artwork on a load failure.
   const mediaBox = document.getElementById('deckMediaBox');
-  const illustration = new Image();
-  illustration.alt = currEv.title;
-  illustration.width = currEv.mediaWidth || 840;
-  illustration.height = currEv.mediaHeight || 560;
-  illustration.referrerPolicy = 'no-referrer';
-  illustration.onerror = () => {
-    if (mediaBox.contains(illustration)) mediaBox.textContent = '插画加载失败，点击重新打开';
-  };
-  illustration.src = currEv.mediaUrl;
-  mediaBox.replaceChildren(illustration);
+  if (currEv.mediaUrl) {
+    const illustration = new Image();
+    illustration.alt = currEv.title;
+    illustration.width = currEv.mediaWidth || 840;
+    illustration.height = currEv.mediaHeight || 560;
+    illustration.referrerPolicy = 'no-referrer';
+    illustration.onerror = () => {
+      if (mediaBox.contains(illustration)) mediaBox.textContent = '插画加载失败，点击重新打开';
+    };
+    illustration.src = currEv.mediaUrl;
+    mediaBox.replaceChildren(illustration);
+  } else mediaBox.replaceChildren();
+  document.getElementById('sec-chronicle').closest('section').hidden = !currEv.historicalRecord;
+  document.getElementById('sec-chronicle').textContent = currCh.custom ? '资料来源' : '文献与故事';
+  document.getElementById('sec-geothesis').textContent = currCh.custom ? '本站故事' : '地理线索';
+  document.querySelector('.chapter-overview-drawer').hidden = !currCh.editorialLead;
+  document.querySelector('.chapter-overview-drawer summary').textContent = currCh.custom ? '本卷导读' : '本卷导读与课文';
 
   document.getElementById('deckEraBadge').textContent = `${currEv.yearLabel} · ${currEv.categoryTag || currEv.phase}`;
   const cleanKeytag = poi.keytag || '';
@@ -677,6 +659,7 @@ function renderHoloDeck() {
   const modernName = [...new Set([poi.province, poi.city, poi.district, poi.name].filter(Boolean))].join(' ');
   document.getElementById('deckDualPlace').innerHTML =
     `<strong>${escapeHtml(currEv.ancientPlace)}</strong>　今日参访 · ${escapeHtml(modernName)}`;
+  if (currCh.custom) document.getElementById('deckDualPlace').textContent = modernName;
   const note = document.getElementById('anchorNote');
   note.hidden = !currEv.anchorNote;
   note.textContent = currEv.anchorNote || '';
@@ -697,7 +680,7 @@ function renderHoloDeck() {
   document.getElementById('chapterShortRef').textContent = currCh.shortTitle;
   document.getElementById('deckGeoThesis').textContent = currEv.geoThesis;
   document.getElementById('deckHistRecord').textContent = currEv.historicalRecord;
-  const confText = { confirmed: '有文献记载', inferred: '现代区位推定', disputed: '学术存疑' };
+  const confText = { custom: '作者提供', confirmed: '有文献记载', inferred: '现代区位推定', disputed: '学术存疑' };
   document.getElementById('deckConfidence').textContent = confText[currEv.confidence] || '史料待核';
 
   document.getElementById('deckCitations').innerHTML = (currEv.sources || [])
@@ -754,6 +737,7 @@ function renderHoloDeck() {
     }
   }
 
+  refreshFlow();
   renderActiveSupplement();
   positionDeck();
 }
@@ -764,7 +748,7 @@ function positionDeck() {
   scroller.scrollTop = 0;
   if (hasSupplement) {
     const tabs = document.querySelector('.holo-tabs');
-    scroller.scrollTop = Math.max(0, tabs.offsetTop - (scroller.clientHeight < 480 ? 0 : 95));
+    scroller.scrollTop = tabs.offsetTop;
   }
 }
 
@@ -774,33 +758,10 @@ function renderActiveSupplement() {
 }
 
 function renderNearby() {
+  if (ch().custom) return;
   const currEv = ev();
   renderComparison();
   const sp = currEv.spatialInsight || {};
-  const qSlot = localQianyuSlots[currEv.id] || (sp.qianyuEnriched ? sp.qianyuMetrics : null);
-  const qStateEl = document.getElementById('qianyuSlotState');
-  const qBox = document.getElementById('qianyuHoloContent');
-
-  if (qSlot) {
-    qStateEl.textContent = qSlot.source === 'demo' || /演示数据/.test(qSlot.ancientVsModernGapInsight || '') ? '示例数据' :
-      localQianyuSlots[currEv.id] ? '本机导入 · 来源待核' : '作品收录';
-    qBox.innerHTML =
-      `<div class="qianyu-grid">` +
-      `<div class="qianyu-cell"><small>客流热力等级</small><strong>${escapeHtml(qSlot.heatLevel || '—')}</strong></div>` +
-      `<div class="qianyu-cell"><small>潮汐高峰窗口</small><strong>${escapeHtml(qSlot.peakHours || '—')}</strong></div>` +
-      `<div class="qianyu-cell"><small>核心到访客群</small><strong>${escapeHtml(qSlot.visitorPortrait || '—')}</strong></div>` +
-      `<div class="qianyu-cell"><small>15min 生活圈评分</small><strong>${Number.isFinite(qSlot.walk15MinScore) ? `${qSlot.walk15MinScore} / 100` : '—'}</strong></div>` +
-      `</div>` +
-      (qSlot.ancientVsModernGapInsight ? `<p class="deck-prose deck-prose--muted" style="font-size:13.5px;margin-bottom:8px">${escapeHtml(qSlot.ancientVsModernGapInsight)}</p>` : '') +
-      (qSlot.commercialOpportunity ? `<p class="deck-prose" style="font-size:13.5px;color:var(--gold)">选址建议：${escapeHtml(qSlot.commercialOpportunity)}</p>` : '');
-  } else {
-    qStateEl.textContent = '未接入';
-    qBox.innerHTML =
-      `<p class="deck-prose deck-prose--muted">上图取自高德开放平台的周边检索快照。本站尚未收录千舆客流与高峰时段。</p>` +
-      `<button type="button" class="compare-toggle" id="inlineOpenQianyuBtn">导入千舆数据 →</button>`;
-    document.getElementById('inlineOpenQianyuBtn')?.addEventListener('click', openQianyuModal);
-  }
-
   document.getElementById('diningMetricNote').textContent = [
     sp.avgDiningRating ? `餐饮样本均分 ${sp.avgDiningRating}` : '',
     sp.avgDiningCost ? `样本人均 ¥${sp.avgDiningCost}` : '',
@@ -870,8 +831,10 @@ function selectHoloTab(targetBtn, focus = false) {
     }
   });
   if (focus) targetBtn.focus();
+  if (targetBtn.id === 'htab-radar' && flowMap && map?.getZoom() >= 7.5) fitFullChapterHorizon();
+  syncFlowMap();
   if (APP_DATA) renderActiveSupplement();
-  syncReferenceMarker();
+  if (document.getElementById('hpanel-radar').hidden) sync3DSceneHighlight(false);
   positionDeck();
 }
 
@@ -896,7 +859,7 @@ function jumpToStation(idx, flyCamera = true) {
   eventIdx = idx;
   updateConstellationPositions();
   renderHoloDeck();
-  if (!flyCamera && !vectorMode) fitFullChapterHorizon();
+  if (!flyCamera) fitFullChapterHorizon();
   sync3DSceneHighlight(flyCamera);
   if (voiceAuto && !playing) speakStationStory();
 }
@@ -931,7 +894,7 @@ function playNextTravelLeg() {
     return;
   }
 
-  const online = !vectorMode && !!scene?.animateTravel;
+  const online = !!scene;
   const durationMs = travelMs(ev(), ch().events[next], rhythm === 'chronological', online);
 
   const onArriveNext = () => {
@@ -997,11 +960,73 @@ function advanceStation(direction) {
 document.getElementById('prevStationBtn').addEventListener('click', () => advanceStation(-1));
 document.getElementById('nextStationBtn').addEventListener('click', () => advanceStation(1));
 
+// Keep the complete reports and chart code off the cover's critical path.
+let renderFlow, reports, loadingReports;
+const receipt = document.getElementById('importReceipt');
+
+async function loadReports() {
+  if (loadingReports || reports) return;
+  loadingReports = true;
+  try {
+    const request = fetch('./data/qianyu.json', { signal: AbortSignal.timeout?.(12000) })
+      .then(r => r.ok ? r.json() : null).catch(() => null);
+    ({ renderFlow } = await import('./qianyu-view.js'));
+    // Local imports must stay readable even if the separate report file is slow.
+    if (Object.keys(localQianyuSlots).length) refreshFlow();
+    reports = await request;
+    document.dispatchEvent(new Event('reports-ready'));
+    refreshFlow();
+    if (!document.getElementById('hpanel-radar').hidden) positionDeck();
+  } catch {
+    document.getElementById('qianyuSlotState').textContent = '报告加载失败，请刷新重试';
+  } finally {
+    loadingReports = false;
+  }
+}
+
+let flowMap;
+function syncFlowMap() {
+  scene?.setFlow(document.getElementById('hpanel-radar').hidden ? null : flowMap);
+}
+
+function refreshFlow() {
+  if (receipt.dataset.station !== ev().id) receipt.hidden = true;
+  renderFlow?.(ch(), eventIdx, localQianyuSlots, reports, goToFlow, openQianyuModal, data => {
+    flowMap = data;
+    syncFlowMap();
+  });
+}
+
+function goToFlow(index) {
+  haltPlayback();
+  const filtered = phaseFilter !== 'ALL';
+  if (filtered) {
+    phaseFilter = 'ALL';
+    renderPhaseChips();
+  }
+  if (index !== eventIdx || filtered) jumpToStation(index, false);
+  else {
+    refreshFlow();
+    fitFullChapterHorizon();
+  }
+  selectHoloTab(document.getElementById('htab-radar'));
+  const section = document.querySelector('.qianyu-holo-box');
+  section.focus({ preventScroll: true });
+  positionDeck();
+}
+
+document.getElementById('qianyuJump').addEventListener('click', () => goToFlow(eventIdx));
+
 // Local Qianyu import
 function updateQianyu(entries, targetId) {
   if (!entries) {
-    localStorage.removeItem('gh-qianyu-v3');
-    localQianyuSlots = {};
+    const keep = { ...localQianyuSlots };
+    for (const e of ch().events) delete keep[e.id];
+    if (Object.keys(keep).length) localStorage.setItem('gh-qianyu-v3', JSON.stringify(keep));
+    else localStorage.removeItem('gh-qianyu-v3');
+    localQianyuSlots = keep;
+    receipt.hidden = true;
+    refreshFlow();
     renderActiveSupplement();
     return;
   }
@@ -1016,25 +1041,21 @@ function updateQianyu(entries, targetId) {
   const nextChapter = APP_DATA.chapters.findIndex((c) => c.events.some((item) => item.id === targetId));
   setDeckCollapsed(false);
   if (chapterIdx !== nextChapter) switchChapter(nextChapter);
-  const nextStation = ch().events.findIndex((item) => item.id === targetId);
-  if (!visibleStationIndices().includes(nextStation)) {
-    phaseFilter = 'ALL';
-    renderPhaseChips();
-  }
-  if (nextStation !== eventIdx) jumpToStation(nextStation);
-  selectHoloTab(document.getElementById('htab-radar'));
-  requestAnimationFrame(() => {
-    const section = document.querySelector('.qianyu-holo-box');
-    section.focus({ preventScroll: true });
-    section.scrollIntoView({ block: 'start' });
-  });
+  goToFlow(ch().events.findIndex(item => item.id === targetId));
+  const total = ch().events.filter(e => localQianyuSlots[e.id]).length;
+  receipt.textContent = '已导入 ' + Object.keys(entries).length + ' 站 · ' + ch().protagonist.name + '卷本机已有 ' + total + '/' + ch().events.length + ' 站';
+  receipt.dataset.station = targetId;
+  receipt.hidden = false;
 }
 
 async function openQianyuModal() {
   haltPlayback();
   try {
     const { openImport } = await import('./qianyu.js');
-    openImport({ chapter: ch(), station: ev(), allChapters: APP_DATA.chapters, onChange: updateQianyu });
+    openImport({
+      chapter: ch(), station: ev(), allChapters: APP_DATA.chapters, onChange: updateQianyu,
+      getSlots: () => ({ ...reports, ...localQianyuSlots }), canCompare: () => !!reports,
+    });
   } catch {
     hudEngineTag.textContent = '导入工具加载失败，请刷新重试';
   }
@@ -1059,12 +1080,12 @@ async function boot() {
   const coverErrorEl = document.getElementById('coverError');
   coverErrorEl.hidden = true;
   APP_DATA = await fetchChaptersWithRetry();
+  published = APP_DATA.chapters.slice();
+  createButton.disabled = false;
   coverErrorEl.hidden = true;
   if (RUNTIME_CFG.key) {
-    hudEngineTag.textContent = '准备载入高德底图…';
-    setMapControls();
-  } else {
-    activateVectorWorld('备用底图 · 需配置高德 JSAPI Key');
+    // Start the SDK while the reader chooses a chapter. Retry on entry if needed.
+    loadSdk(RUNTIME_CFG).catch(() => {});
   }
   new ResizeObserver(() => {
     if (!reader.hidden) updateConstellationPositions();
@@ -1073,6 +1094,14 @@ async function boot() {
   renderOvertureCards();
   appreciate.disabled = false;
   syncVoiceUi();
+  const params = new URLSearchParams(location.search);
+  const id = params.get('station');
+  const chapter = APP_DATA.chapters.findIndex(c => c.events.some(e => e.id === id));
+  if (params.get('view') === 'skill') await showStudio();
+  else if (chapter >= 0) {
+    openBook(chapter, APP_DATA.chapters[chapter].events.findIndex(e => e.id === id));
+    if (params.get('view') === 'flow') selectHoloTab(document.getElementById('htab-radar'));
+  }
   htmlEl.dataset.ready = '1';
 }
 

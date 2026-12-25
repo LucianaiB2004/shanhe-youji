@@ -21,14 +21,14 @@ const htmlPath = join(pub, 'index.html');
 const cssPath = join(pub, 'styles.css');
 const jsPath = join(pub, 'app.js');
 const dataPath = join(pub, 'data', 'chapters.json');
+const reportPath = join(pub, 'data', 'qianyu.json');
 
 const modules = readdirSync(pub).filter(name => name.endsWith('.js') && name !== 'app.js');
 const art = [
   'brand/seal-64.png', 'brand/seal-96.webp', 'brand/portraits.webp', 'brand/atlas-title.ttf', 'brand/OFL.txt',
   'media/overture-shanshui-960.webp', 'media/overture-shanshui-1536.webp',
-  'media/relief.webp', 'media/waterways.svg',
 ];
-for (const p of [htmlPath, cssPath, jsPath, dataPath,
+for (const p of [htmlPath, cssPath, jsPath, dataPath, reportPath, join(pub, 'online-map.js'),
   ...modules.map(name => join(pub, name)), ...art.map(name => join(pub, 'assets', name))]) {
   if (!existsSync(p)) {
     console.error(`GATE: SETUP (缺少构建文件: ${p})`);
@@ -41,6 +41,12 @@ const css = readFileSync(cssPath, 'utf8');
 const js = readFileSync(jsPath, 'utf8');
 const dataRaw = readFileSync(dataPath, 'utf8');
 const data = JSON.parse(dataRaw);
+const reportsRaw = readFileSync(reportPath, 'utf8');
+const reports = JSON.parse(reportsRaw);
+const expected = data.chapters.flatMap(c => c.events.filter(e => e.spatialInsight.qianyuEnriched).map(e => e.id));
+if (expected.length !== Object.keys(reports).length || expected.some(id => !reports[id])) {
+  fail('qianyu-data', '章节与千舆报告不匹配，请重新构建');
+}
 const optional = modules.map(name => [name, readFileSync(join(pub, name), 'utf8')]);
 
 // 1. Zero-Emoji Gate
@@ -51,6 +57,7 @@ for (const [name, content] of [
   ['app.js', js],
   ...optional,
   ['chapters.json', dataRaw],
+  ['qianyu.json', reportsRaw],
 ]) {
   const hits = content.match(emojiRegex);
   if (hits && hits.length > 0) {
@@ -122,6 +129,7 @@ metrics.cssBrotliKiB = kb(brSize(css));
 metrics.jsBrotliKiB = kb(brSize(js));
 metrics.dataJsonRawKiB = kb(Buffer.byteLength(dataRaw));
 metrics.dataJsonBrotliKiB = kb(brSize(dataRaw));
+metrics.chapterReportsBrKiB = kb(brSize(reportsRaw));
 const initialText = [html, css, js, dataRaw, ...optional
   .filter(([name]) => name === 'amap-runtime-config.js' || js.includes("from './" + name + "'"))
   .map(([, code]) => code)];

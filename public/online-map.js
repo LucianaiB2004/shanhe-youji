@@ -1,3 +1,5 @@
+import { loadExternalScript } from './amap-loader.js';
+
 function haversineKm(a, b) {
   const toRad = (deg) => (deg * Math.PI) / 180;
   const dLat = toRad(b[1] - a[1]);
@@ -60,47 +62,45 @@ function buildActivePointGeoJSON(stationObj) {
   };
 }
 
-// ============================================================================
-// 2. Load AMap JSAPI 2.0 + Official Loca 2.0 3D WebGL Visualization Engine
-// ============================================================================
-function loadExternalScript(src, globalName, timeoutMs = 9500) {
-  return new Promise((resolve, reject) => {
-    if (window[globalName]) return resolve(window[globalName]);
-    const s = document.createElement('script');
-    s.src = src;
-    const timer = setTimeout(() => reject(new Error(`${globalName} 加载超时`)), timeoutMs);
-    s.onload = () => {
-      clearTimeout(timer);
-      window[globalName] ? resolve(window[globalName]) : reject(new Error(`${globalName} 未挂载`));
-    };
-    s.onerror = () => {
-      clearTimeout(timer);
-      reject(new Error(`${globalName} 网络受限`));
-    };
-    document.head.appendChild(s);
-  });
+// On a small map move only overlapping number labels, keeping all geographic
+// anchors, rings and route endpoints on their original coordinates.
+export function labelShifts(points) {
+  const order = points.map((_, i) => i).sort((a, b) => points[a][0] - points[b][0]);
+  const shifts = points.map(() => 0);
+  // Share a collision's displacement between neighbours to preserve west-east order.
+  for (let pass = 0; pass < points.length * 2; pass++) {
+    let changed = false;
+    for (const [i, left] of order.entries()) {
+      for (const right of order.slice(i + 1)) {
+        const dy = points[left][1] - points[right][1];
+        if (Math.abs(dy) >= 27) continue;
+        const gap = points[right][0] + shifts[right] - points[left][0] - shifts[left];
+        const correction = (Math.sqrt(27 ** 2 - dy ** 2) - gap) / 2;
+        if (correction <= 0.05) continue;
+        shifts[left] -= correction;
+        shifts[right] += correction;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+  return shifts.map(Math.round);
 }
 
-async function loadMap(config, onDrag) {
-  if (config.securityKey) {
-    window._AMapSecurityConfig = { securityJsCode: config.securityKey };
-  }
+function fitMarkers(map, targets, immediately) {
+  const { width, height } = map.getSize();
+  if (!targets.length || width <= 20 || height <= 20) return;
+  const avoid = height < 420 || width < 520 ? [76, 56, 36, 50] : [140, 64, 68, 96];
+  map.setFitView(targets, immediately, avoid, 11);
+}
 
-  const AMapRef = await loadExternalScript(
-    `https://webapi.amap.com/maps?v=2.0&key=${encodeURIComponent(config.key)}&plugin=AMap.Scale,AMap.ToolBar`,
-    'AMap'
-  );
+async function loadMap(AMapRef, positions, onDrag) {
   if (typeof AMapRef.getConfig === 'function') {
     AMapRef.getConfig().appname = 'amap-jsapi-skill';
   }
-  const streetLayer = new AMapRef.TileLayer({
-    zIndex: 1,
-    zooms: [3, 20],
-    dataZooms: [3, 18],
-    tileUrl: 'https://wprd0{1,2,3,4}.is.autonavi.com/appmaptile?x=[x]&y=[y]&z=[z]&lang=zh_cn&size=1&scl=1&style=7',
-  });
-  const satelliteLayer = new AMapRef.TileLayer.Satellite({ zIndex: 2, zooms: [3, 20] });
-  const roadNetLayer = new AMapRef.TileLayer.RoadNet({ opacity: 0.88, zIndex: 3, zooms: [3, 20] });
+  const streetLayer = new AMapRef.TileLayer({ zIndex: 2, zooms: [3, 20] });
+  let satelliteLayer;
+  const roadNetLayer = new AMapRef.TileLayer.RoadNet({ visible: false, opacity: 0.88, zIndex: 3, zooms: [3, 20] });
 
   const map = new AMapRef.Map('amapWorld', {
     center: [111.5, 32.2],
@@ -118,67 +118,168 @@ async function loadMap(config, onDrag) {
     keyboardEnable: true,
     skyColor: '#10221d',
     resizeEnable: true,
-    layers: [streetLayer, satelliteLayer, roadNetLayer],
+    layers: [streetLayer, roadNetLayer],
   });
   try {
-    satelliteLayer.hide();
     roadNetLayer.hide();
-    await new Promise((resolve) => {
-      const ready = () => {
+    // Frame the selected chapter before the first tiles are requested.
+    fitMarkers(map, positions.map(position => new AMapRef.Marker({ position })), true);
+    await new Promise((resolve, reject) => {
+      function complete() {
         clearTimeout(timer);
-        map.off('complete', ready);
+        map.off('complete', complete);
         resolve();
-      };
-      const timer = setTimeout(ready, 700);
-      map.on('complete', ready);
+      }
+      const timer = setTimeout(() => {
+        map.off('complete', complete);
+        reject(new Error('高德底图加载超时'));
+      }, 25000);
+      map.on('complete', complete);
     });
 
-    map.addControl(new AMapRef.Scale({ position: { left: '16px', bottom: '36px' } }));
-    map.addControl(new AMapRef.ToolBar({ position: { right: '22px', bottom: '46px' } }));
+    if (AMapRef.Scale) map.addControl(new AMapRef.Scale({ position: { left: '10px', bottom: '22px' } }));
+    if (AMapRef.ToolBar) map.addControl(new AMapRef.ToolBar({ position: { right: '22px', bottom: '46px' } }));
     map.on('dragstart', onDrag);
-    const worldEl = document.getElementById('amapWorld');
-    const syncZoomClass = () => worldEl.classList.toggle('amap-zoomed', map.getZoom() >= 7.5);
-    map.on('zoomend', syncZoomClass);
-    syncZoomClass();
-    const base = { AMapRef, map, streetLayer, satelliteLayer, roadNetLayer };
-
-    let locaContainer;
-    try {
-      const LocaRef = await loadExternalScript(
-        `https://webapi.amap.com/loca?v=2.0.0&key=${encodeURIComponent(config.key)}`,
-        'Loca',
-        8000
-      );
-      locaContainer = new LocaRef.Container({ map });
-      const pulseLayer = new LocaRef.PulseLineLayer({
-        zIndex: 18,
-        opacity: 0.96,
-        visible: true,
-        zooms: [3, 20],
-      });
-      const scatterLayer = new LocaRef.ScatterLayer({
-        zIndex: 16,
-        opacity: 0.9,
-        visible: true,
-        zooms: [3, 20],
-      });
-      locaContainer.add(pulseLayer);
-      locaContainer.add(scatterLayer);
-      return { ...base, LocaRef, locaContainer, pulseLayer, scatterLayer };
-    } catch {
-      // The JSAPI base map works independently of the optional Loca overlays.
-      locaContainer?.destroy();
-      return base;
+    const notice = document.getElementById('satelliteNotice');
+    const tag = document.getElementById('hudEngineTag');
+    const titles = { street: '高德街道地图', satellite: '高德卫星影像', cosmos: '高德夜读地图' };
+    let ready = false;
+    let timer;
+    function stopWaiting() {
+      clearTimeout(timer);
+      notice.hidden = true;
     }
+    function waitForImage() {
+      clearTimeout(timer);
+      notice.hidden = false;
+      notice.disabled = true;
+      notice.textContent = '正在载入卫星影像…';
+      timer = setTimeout(() => {
+        notice.disabled = false;
+        notice.textContent = '卫星影像加载较慢，点此重试';
+      }, 10000);
+    }
+    // The SDK can emit complete only once per layer. Use a fresh layer for
+    // a changed viewport or a manual retry. Keep the base map and overlays.
+    function requestImage() {
+      waitForImage();
+      if (satelliteLayer) map.removeLayer(satelliteLayer);
+      const layer = new AMapRef.TileLayer.Satellite({ zIndex: 1, zooms: [3, 20] });
+      satelliteLayer = layer;
+      layer.on('complete', () => {
+        if (layer !== satelliteLayer || notice.hidden) return;
+        ready = true;
+        setLens('satellite');
+      });
+      map.addLayer(layer);
+    }
+    notice.onclick = requestImage;
+    // Street tiles stay above the satellite layer until it covers this view.
+    // Discard a stale completion when the reader has chosen another lens.
+    function setLens(lens) {
+      if (lens === 'satellite' && !ready) {
+        tag.textContent = titles.street + ' · GCJ-02';
+        if (notice.hidden) requestImage();
+        return;
+      }
+      stopWaiting();
+      if (lens === 'satellite') {
+        satelliteLayer.show();
+        streetLayer.hide();
+        roadNetLayer.show();
+      } else {
+        satelliteLayer?.hide();
+        roadNetLayer.hide();
+        streetLayer.show();
+      }
+      tag.textContent = titles[lens] + ' · GCJ-02';
+    }
+    function resetImage() {
+      if (document.documentElement.dataset.lens !== 'satellite') ready = false;
+    }
+    map.on('movestart', resetImage);
+    map.on('zoomstart', resetImage);
+    map.on('resize', resetImage);
+    return { map, setLens, stopWaiting };
   } catch (error) {
     map.destroy();
     throw error;
   }
 }
 
-export async function createScene(config, onDrag, onSelect) {
-  const layers = await loadMap(config, onDrag);
-  const { AMapRef, LocaRef, map, pulseLayer, scatterLayer } = layers;
+// Loca is optional. Load it in the background and use the latest chapter
+// and station when it arrives, without restarting the travel animation.
+function createEffects(map, key) {
+  let active = false, disposed = false;
+  let container, pulse, scatter, Source;
+  let latest, previousRoute, previousPoint;
+  function dispose() {
+    disposed = true;
+    const old = container;
+    container = null;
+    try { old?.destroy(); } catch { /* Leave the JS API map usable. */ }
+  }
+  function render() {
+    if (!container || !latest) return;
+    const { chapter, station, visible } = latest;
+    try {
+      const route = chapter.id + ':' + visible.map(i => i + '@' + chapter.events[i].coordinates).join(';');
+      if (previousRoute !== route) {
+        const lines = buildChapterLineGeoJSON(chapter);
+        lines.features = lines.features.filter(({ properties: { index } }) =>
+          visible.includes(index) && visible.includes(index + 1));
+        pulse.setSource(new Source({ data: lines }));
+        pulse.setStyle({
+          altitude: 0, lineWidth: 4.2, headColor: '#FFE082',
+          trailColor: 'rgba(217, 72, 54, 0.28)', interval: 0.4, duration: 2400,
+        });
+        previousRoute = route;
+      }
+      if (previousPoint !== station) {
+        scatter.setSource(new Source({ data: buildActivePointGeoJSON(station) }));
+        scatter.setStyle({
+          unit: 'px', size: [68, 68], borderWidth: 0,
+          color: 'rgba(229, 180, 91, 0.42)', duration: 1800, animate: true,
+        });
+        previousPoint = station;
+      }
+    } catch {
+      dispose();
+    }
+  }
+  loadExternalScript(`https://webapi.amap.com/loca?v=2.0.0&key=${encodeURIComponent(key)}`, 'Loca', 12000)
+    .then(Loca => {
+      if (disposed) return;
+      Source = Loca.GeoJSONSource;
+      container = new Loca.Container({ map });
+      pulse = new Loca.PulseLineLayer({ zIndex: 18, opacity: 0.96, zooms: [3, 20] });
+      scatter = new Loca.ScatterLayer({ zIndex: 16, opacity: 0.9, zooms: [3, 20] });
+      container.add(pulse);
+      container.add(scatter);
+      render();
+      if (active) container?.animate.start();
+    }).catch(dispose);
+  return {
+    sync(chapter, station, visible) {
+      latest = { chapter, station, visible };
+      render();
+    },
+    setActive(value) {
+      active = value;
+      try {
+        if (active) container?.animate.start();
+        else container?.animate.stop();
+      } catch {
+        dispose();
+      }
+    },
+    dispose,
+  };
+}
+
+export async function createScene({ AMapRef, key, positions, onDrag, onSelect }) {
+  const { map, setLens, stopWaiting } = await loadMap(AMapRef, positions, onDrag);
+  const effects = createEffects(map, key);
   let mapBeacons = [];
   let mapBaseArcs = [];
   let walkCircleOuter = null;
@@ -188,6 +289,87 @@ export async function createScene(config, onDrag, onSelect) {
   let travelerEl = null;
   let travelActiveArc = null;
   let travelRafId = null;
+
+  const world = document.getElementById('amapWorld');
+  let visibleBeacons = [];
+  const flowKey = document.getElementById('flowKey');
+  let flowMarkers = [];
+  let flow;
+  function clearFlow() {
+    flowKey.hidden = true;
+    flow = null;
+    flowMarkers.forEach(marker => {
+      try { marker?.setMap(null); } catch { /* Optional overlay only. */ }
+    });
+    flowMarkers = [];
+    for (const marker of mapBeacons) marker.getContent().removeAttribute('title');
+  }
+
+  function setFlow(data) {
+    if (!data) return clearFlow();
+    flow = data;
+    layoutBeacons();
+  }
+
+  function layoutFlow(height, zoomed) {
+    if (!flow) return;
+    let shown = false;
+    try {
+      mapBeacons.forEach((marker, i) => {
+        const ratio = flow.ratios[i];
+        let spot = flowMarkers[i];
+        const button = marker.getContent();
+        button.removeAttribute('title');
+        if (!(ratio > 0) || zoomed || !visibleBeacons.includes(marker)) {
+          spot?.hide();
+          return;
+        }
+        if (!spot) {
+          const node = document.createElement('div');
+          node.className = 'station-heat';
+          node.setAttribute('aria-hidden', 'true');
+          spot = new AMapRef.Marker({
+            position: marker.getPosition(), content: node,
+            anchor: 'top-left', zIndex: 11, bubble: true, clickable: false,
+          });
+          flowMarkers[i] = spot;
+          spot.setMap(map);
+        }
+        const node = spot.getContent();
+        node.style.setProperty('--heat', flow.colors[i]);
+        node.style.setProperty('--diameter', Math.min(164, Math.max(92, height / 4)) * (0.58 + 0.42 * Math.sqrt(ratio)) + 'px');
+        node.dataset.value = flow.values[i];
+        button.title = button.getAttribute('aria-label') + ' · ' + flow.name + '日均约 ' + flow.values[i] + ' 万人次';
+        spot.show();
+        shown = true;
+      });
+      flowKey.replaceChildren(flow.name + '客流 低', document.createElement('i'), '高');
+      flowKey.hidden = !shown;
+    } catch {
+      // Unsupported heat overlays must not interrupt the map or report.
+      clearFlow();
+    }
+  }
+
+  function layoutBeacons() {
+    const { width, height } = map.getSize();
+    const zoomed = map.getZoom() >= 7.5;
+    const compact = !zoomed && (width < 720 || height < 550);
+    world.classList.toggle('amap-zoomed', zoomed);
+    layoutFlow(height, zoomed);
+    world.classList.toggle('amap-compact', compact);
+    const shifts = compact && map.lngLatToContainer ? labelShifts(visibleBeacons.map(marker => {
+      const pixel = map.lngLatToContainer(marker.getPosition());
+      return [pixel.getX(), pixel.getY()];
+    })) : [];
+    visibleBeacons.forEach((marker, i) => {
+      marker.getContent().style.setProperty('--shift', (shifts[i] || 0) + 'px');
+    });
+  }
+  map.on('zoomend', layoutBeacons);
+  map.on('moveend', layoutBeacons);
+  map.on('resize', layoutBeacons);
+  map.on('rotateend', layoutBeacons);
 
   function hasViewportSize() {
     const size = map.getSize?.();
@@ -216,6 +398,7 @@ export async function createScene(config, onDrag, onSelect) {
 
   function mount(currCh, eventIdx) {
     stopTravel();
+    clearFlow();
     mapBeacons.forEach((m) => m.setMap(null));
     mapBaseArcs.forEach((l) => l.setMap(null));
     if (walkCircleOuter) walkCircleOuter.setMap(null);
@@ -250,18 +433,6 @@ export async function createScene(config, onDrag, onSelect) {
     });
     travelActiveArc.setMap(map);
     travelActiveArc.hide();
-
-    // Optional Loca animation.
-    if (LocaRef && pulseLayer) {
-      pulseLayer.setStyle({
-        altitude: 0,
-        lineWidth: 4.2,
-        headColor: '#FFE082',
-        trailColor: 'rgba(217, 72, 54, 0.28)',
-        interval: 0.4,
-        duration: 2400,
-      });
-    }
 
     // Dual 1km / 500m radius rings (straight-line radius, not a walking isochrone)
     walkCircleOuter = new AMapRef.Circle({
@@ -304,7 +475,7 @@ export async function createScene(config, onDrag, onSelect) {
       btn.append(number, label);
       const marker = new AMapRef.Marker({
         position: item.coordinates,
-        anchor: 'center',
+        anchor: 'top-left',
         content: btn,
         title: `${item.yearLabel} · ${item.ancientPlace}`,
         zIndex: idx === eventIdx ? 240 : 120 + idx,
@@ -324,7 +495,8 @@ export async function createScene(config, onDrag, onSelect) {
     travelerChip = document.createElement('span');
     travelerChip.className = 'traveler-avatar__chip';
     travelerChip.textContent = `${currCh.protagonist.name} · ${currCh.events[eventIdx].ancientPlace}`;
-    travelerEl.append(face, travelerChip);
+    if (!currCh.custom) travelerEl.append(face);
+    travelerEl.append(travelerChip);
 
     travelerMarker = new AMapRef.Marker({
       position: currCh.events[eventIdx].coordinates,
@@ -337,12 +509,7 @@ export async function createScene(config, onDrag, onSelect) {
   }
 
   function fit(visible) {
-    if (mapBeacons.length && hasViewportSize()) {
-      const targets = visible.map((i) => mapBeacons[i]).filter(Boolean);
-      const { width, height } = map.getSize();
-      const avoid = height < 420 || width < 520 ? [58, 36, 36, 46] : [140, 64, 68, 96];
-      if (targets.length) map.setFitView(targets, false, avoid, 11);
-    }
+    fitMarkers(map, visible.map(i => mapBeacons[i]).filter(Boolean), false);
   }
 
   function animateTravel(currCh, fromIdx, toIdx, { durationMs = 5600, framePair = true, onProgress, onDone } = {}) {
@@ -354,7 +521,9 @@ export async function createScene(config, onDrag, onSelect) {
       return;
     }
     if (framePair && hasViewportSize() && mapBeacons[fromIdx] && mapBeacons[toIdx]) {
-      map.setFitView([mapBeacons[fromIdx], mapBeacons[toIdx]], false, [96, 96, 110, 120], 9);
+      const { width, height } = map.getSize();
+      const avoid = width < 520 || height < 420 ? [86, 42, 44, 56] : [112, 96, 110, 120];
+      map.setFitView([mapBeacons[fromIdx], mapBeacons[toIdx]], false, avoid, 9);
     }
     const segments = 140;
     const pts = computeArcPoints(fromEv.coordinates, toEv.coordinates, segments);
@@ -386,7 +555,7 @@ export async function createScene(config, onDrag, onSelect) {
 
       if (travelerChip) {
         const curKm = Math.round(totalKm * eased);
-        travelerChip.textContent = `${fromName} → ${toName} · ${curKm}/${Math.round(totalKm)} km · 古行约 ${ancientDays} 日`;
+        travelerChip.textContent = `${fromName} → ${toName} · ${curKm}/${Math.round(totalKm)} km` + (currCh.custom ? '' : ` · 古行约 ${ancientDays} 日`);
       }
       onProgress?.(raw);
 
@@ -410,11 +579,6 @@ export async function createScene(config, onDrag, onSelect) {
       if (visible.includes(i) && visible.includes(i + 1)) line.show();
       else line.hide();
     });
-    if (pulseLayer && LocaRef) {
-      const lines = buildChapterLineGeoJSON(currCh);
-      lines.features = lines.features.filter(({ properties: { index } }) => visible.includes(index) && visible.includes(index + 1));
-      pulseLayer.setSource(new LocaRef.GeoJSONSource({ data: lines }));
-    }
     mapBeacons.forEach((m, idx) => {
       visible.includes(idx) ? m.show() : m.hide();
       const el = m.getContent();
@@ -439,20 +603,19 @@ export async function createScene(config, onDrag, onSelect) {
       }
     }
 
-    if (LocaRef && scatterLayer) {
-      const ptGeo = new LocaRef.GeoJSONSource({ data: buildActivePointGeoJSON(currEv) });
-      scatterLayer.setSource(ptGeo);
-      scatterLayer.setStyle({
-        unit: 'px',
-        size: [68, 68],
-        borderWidth: 0,
-        color: 'rgba(229, 180, 91, 0.42)',
-        duration: 1800,
-        animate: true,
-      });
-    }
-    placeTravelerAt(currCh, eventIdx, keepTrail);
+    visibleBeacons = visible.map(i => mapBeacons[i]);
+    layoutBeacons();
+    effects.sync(currCh, currEv, visible);
+    if (travelRafId == null) placeTravelerAt(currCh, eventIdx, keepTrail);
   }
 
-  return { ...layers, mount, fit, sync, animateTravel, stopTravel, placeTravelerAt };
+  function destroy() {
+    stopTravel();
+    stopWaiting();
+    clearFlow();
+    effects.dispose();
+    map.destroy();
+  }
+
+  return { map, mount, fit, sync, setLens, setFlow, setActive: effects.setActive, animateTravel, stopTravel, destroy };
 }

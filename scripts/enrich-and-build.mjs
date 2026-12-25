@@ -64,6 +64,7 @@ async function main() {
   });
 
   const enrichedChapters = [];
+  const reports = {};
   const chapterQrFiles = new Map();
   for (const chapter of seed.chapters) {
     const enrichedEvents = [];
@@ -81,6 +82,7 @@ async function main() {
 
       const liveWeather = await client.getLiveWeather(resolvedPoi.city || ev.searchCity);
       const rawInsight = mergeQianyuSpatialInsight(liveBaseline, qianyuSlots[ev.id] || null);
+      if (rawInsight.qianyuEnriched) reports[ev.id] = rawInsight.qianyuMetrics;
       const spatialInsight = {
         radiusMeters: liveBaseline.radiusMeters,
         observedSince: liveBaseline.observedSince,
@@ -90,7 +92,8 @@ async function main() {
         avgDiningCost: rawInsight.avgDiningCost,
         topNearbyPois: rawInsight.topNearbyPois,
         qianyuEnriched: rawInsight.qianyuEnriched,
-        qianyuMetrics: rawInsight.qianyuMetrics,
+        // Keep full reports out of the cover payload. Loaded on chapter entry.
+        qianyuMetrics: null,
       };
 
       let legFromPrev = null;
@@ -193,10 +196,12 @@ async function main() {
     finalPayload.appMeta.builtAt = new Date().toISOString();
   }
   const jsonText = JSON.stringify(finalPayload);
-  if (apiKey && jsonText.includes(apiKey)) {
+  const reportText = JSON.stringify(reports);
+  if (apiKey && (jsonText.includes(apiKey) || reportText.includes(apiKey))) {
     throw new Error('安全断言失败：输出数据包含明文 API Key');
   }
   for (const [path, svg] of chapterQrFiles) writeTextIfChanged(path, svg);
+  writeTextIfChanged(join(dataOutDir, 'qianyu.json'), reportText);
   writeTextIfChanged(outJsonPath, jsonText);
 
   console.log(
