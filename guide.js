@@ -68,7 +68,7 @@ guide.innerHTML = `
           <strong>古 <em>×</em> 今</strong>
           <div><small>第二遍　·　看客流与周边</small><h4>古代与今天的对比</h4>
             <p>把时间拨到今天。谁会经过这里？他们几点来，又为什么停下脚步？</p>
-            <button data-tab="radar"><span class="guide-scene" aria-hidden="true"><i></i><i></i></span><span class="guide-case"><b></b><span></span></span></button>
+            <button data-tab="radar"><span class="guide-scene" aria-hidden="true"><img alt=""><i></i><i></i></span><span class="guide-case"><b></b><span></span></span></button>
             <small>高德千舆　／　一公里内的工作日日均客流</small>
           </div>
         </div>
@@ -76,7 +76,7 @@ guide.innerHTML = `
           <strong>图 <em>×</em> 行</strong>
           <div><small>第三遍　·　去研学</small><h4>课堂与实地的连接</h4>
             <p>带着一个问题出发。到了现场，找一条课本里没有写下的线索。</p>
-            <button data-tab="depart"><span class="guide-scene"><i></i></span><span class="guide-case"><b></b><span></span></span></button>
+            <button data-tab="depart"><span class="guide-scene"><img src="./assets/media/overture-shanshui-960.webp" alt=""><i></i></span><span class="guide-case"><b></b><span></span></span></button>
             <small>高德 MCP　／　扫码带走整卷参访点</small>
           </div>
         </div>
@@ -263,6 +263,7 @@ export function openGuide(chapters, visit, create, requestReports) {
     const events = chapters.flatMap(c => c.events);
     const current = events.find(e => e.id === id);
     find('[data-tab=story] img').src = current.mediaUrl;
+    find('[data-tab=radar] img').src = events.find(e => e.id === scene[1]).mediaUrl;
     find('[data-tab=story] i').textContent = scene[0];
     find('[data-tab=depart] i').textContent = scene[4];
     preview(examples[index]);
