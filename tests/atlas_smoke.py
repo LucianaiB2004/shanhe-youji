@@ -189,6 +189,8 @@ def verify_reader(page, chapters):
                 expect(find('#anchorNote')).to_have_text(station['anchorNote'])
             find('#departQrCard img').scroll_into_view_if_needed()
             page.wait_for_function("document.querySelector('#departQrCard img').naturalWidth > 0")
+            expect(find('#visitPlace')).to_have_text(station['resolvedPoi']['name'])
+            expect(find('#visitAddress')).to_contain_text(station['resolvedPoi']['address'])
             actions = find('#dispatchActionGrid a')
             expect(actions).to_have_count(3)
             assert 'slon=' not in actions.nth(1).get_attribute('href')
@@ -582,6 +584,30 @@ def verify_recovery(page, chapters):
     expect(find('#coverError')).to_be_visible()
 
 
+def verify_guide(page, chapters):
+    find = page.locator
+    page.goto(URL + '?view=guide')
+    for index, station in enumerate([chapters[0]['events'][4], chapters[1]['events'][2]]):
+        for tab in ['story', 'radar', 'depart']:
+            page.set_viewport_size({'width': [1440, 320][index], 'height': [900, 568][index]})
+            expect(find('#guide')).to_be_visible()
+            find('.guide-choices button').nth(index).click()
+            expect(find('#guide figcaption')).to_contain_text(station['ancientPlace'])
+            assert find('#guide').evaluate('e => e.scrollWidth <= e.clientWidth + 1')
+            page.click(f'#guide [data-tab="{tab}"]')
+            expect(find('#deckStationTitle')).to_have_text(station['title'])
+            expect(find('#htab-' + tab)).to_have_attribute('aria-selected', 'true')
+            if tab == 'radar':
+                expect(find('.flow-inquiry')).to_contain_text(chapters[index]['protagonist']['name'])
+            if tab == 'depart':
+                expect(find('#visitAddress')).to_contain_text(station['resolvedPoi']['address'])
+            page.click('#reopenOvertureBtn')
+            page.click('#showGuide')
+    page.click('#guideCreate')
+    expect(find('#studioResult')).to_contain_text('3 站')
+    page.click('#leaveStudio')
+
+
 def verify_studio(page):
     page.goto(URL + '?view=skill')
     find = page.locator
@@ -645,6 +671,7 @@ def main():
         verify_qianyu(page, chapters)
         verify_layout(page)
         verify_direct_flow(page, chapters)
+        verify_guide(page, chapters)
         verify_studio(page)
         verify_recovery(page, chapters)
         browser.close()

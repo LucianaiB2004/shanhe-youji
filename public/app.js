@@ -388,7 +388,19 @@ document.getElementById('reopenOvertureBtn').addEventListener('click', () => {
   resumeButton.focus({ preventScroll: true });
 });
 
-document.getElementById('showGuide').addEventListener('click', () => document.getElementById('guide').showModal());
+const guideButton = document.getElementById('showGuide');
+async function showGuide() {
+  try {
+    const { openGuide } = await import('./guide.js');
+    openGuide(published, (volume, station, tab) => {
+      openBook(volume, station);
+      selectHoloTab(document.getElementById('htab-' + tab), true);
+    }, showStudio);
+  } catch {
+    window.alert('读图指南未能加载，请刷新重试。');
+  }
+}
+guideButton.onclick = showGuide;
 fullscreen.hidden = !document.fullscreenEnabled;
 fullscreen.addEventListener('click', async () => {
   try {
@@ -801,6 +813,10 @@ function renderDeparture() {
   }
 
   const [lng, lat] = currEv.coordinates;
+  document.getElementById('visitPlace').textContent = poi.name;
+  document.getElementById('visitAddress').textContent =
+    [...new Set([poi.province, poi.city, poi.district, poi.address].filter(Boolean))].join(' ') ||
+    [lng, lat].join(', ');
   const encName = encodeURIComponent(poi.name || currEv.ancientPlace);
   const naviUri = `amapuri://navi?sourceApplication=geo_history_ai&lon=${lng}&lat=${lat}&poiname=${encName}&dev=0&style=2`;
   const taxiUri = `amapuri://drive/takeTaxi?sourceApplication=geo_history_ai&dlon=${lng}&dlat=${lat}&dname=${encName}`;
@@ -1081,7 +1097,7 @@ async function boot() {
   coverErrorEl.hidden = true;
   APP_DATA = await fetchChaptersWithRetry();
   published = APP_DATA.chapters.slice();
-  createButton.disabled = false;
+  createButton.disabled = guideButton.disabled = false;
   coverErrorEl.hidden = true;
   if (RUNTIME_CFG.key) {
     // Start the SDK while the reader chooses a chapter. Retry on entry if needed.
@@ -1097,7 +1113,8 @@ async function boot() {
   const params = new URLSearchParams(location.search);
   const id = params.get('station');
   const chapter = APP_DATA.chapters.findIndex(c => c.events.some(e => e.id === id));
-  if (params.get('view') === 'skill') await showStudio();
+  if (params.get('view') === 'guide') await showGuide();
+  else if (params.get('view') === 'skill') await showStudio();
   else if (chapter >= 0) {
     openBook(chapter, APP_DATA.chapters[chapter].events.findIndex(e => e.id === id));
     if (params.get('view') === 'flow') selectHoloTab(document.getElementById('htab-radar'));

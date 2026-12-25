@@ -126,6 +126,7 @@ async function main() {
           province: resolvedPoi.province,
           city: resolvedPoi.city,
           district: resolvedPoi.district,
+          address: resolvedPoi.address,
           type: resolvedPoi.type,
           keytag: resolvedPoi.keytag,
           rating: resolvedPoi.rating,

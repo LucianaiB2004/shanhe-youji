@@ -197,5 +197,11 @@ export function renderFlow(chapter, index, local, reports, onStation, onImport, 
     content.append(element('p', '未识别到日均客流或高峰时刻，已展开原文。', 'method-note'));
     source.querySelector('details').open = true;
   }
+  if (!chapter.custom) {
+    const inquiry = element('aside', null, 'flow-inquiry');
+    inquiry.append(element('strong', '古今对读 · 人多，影响就更大吗？'),
+      element('p', '上班、上学的人也会经过这里。挑两站比一比，除了客流，你还能从哪些地名、建筑或课文里找到' + chapter.protagonist.name + '留下的痕迹？'));
+    content.append(inquiry);
+  }
   content.append(extra, source);
 }

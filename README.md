@@ -7,7 +7,11 @@
 
 [GitHub Pages 已发布版本](https://lucianaib2004.github.io/shanhe-youji/) · [本地运行](#五本地运行与目录结构) · [前作「人生经纬」](https://github.com/LucianaiB2004/life-trace-amap)
 
-打开在线预览后选择刘备或苏轼，直接进入高德街道地图。也可进入创作页，用自己的故事生成新卷。
+[读图指南](https://lucianaib2004.github.io/shanhe-youji/?view=guide) · [指南截图](docs/preview/guide.jpg) · 跟着人物的足迹，读懂课本里的故事。
+
+读历史，我们问「发生了什么？」看地图，我们多问一句「为什么偏偏在这里？」让孩子从刘备在长坂被追上、苏轼在黄州写赤壁这两道题开始。读完一站，再看今天的客流、展馆和交通，想一想哪些线索能说明一个人怎样影响了后世。离得近，还可以带着问题到现场去看。
+
+高德「个人专属地图」Skill 提供了查地点、组织路线的参考。项目构建时通过 Web 服务核对参访点和地址，调用高德 MCP 专属地图接口生成整卷地图链接，并在本地生成二维码。阅读时由高德 JS API 展示地图，千舆报告补充现代客流和周边业态。读者可以用项目自制的 story-atlas Skill 请 AI 整理人物材料，核对后再导入。
 
 ![山河有迹 · 青绿山水封面](docs/preview/cover.jpg)
 

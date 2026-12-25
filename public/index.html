@@ -24,14 +24,14 @@
     <header class="cover-head">
       <div class="brand"><img src="./assets/brand/seal-96.webp" width="42" height="42" alt=""><span>知史识地</span></div>
       <nav aria-label="阅读工具">
-        <button type="button" id="showGuide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>读图指南</button>
+        <button type="button" id="showGuide" disabled aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>读图指南</button>
         <button type="button" id="fullscreenBtn" aria-label="全屏阅读" title="全屏阅读"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg></button>
       </nav>
     </header>
     <div class="cover-copy">
-      <div class="cover-kicker">历史人物行迹图</div>
+      <div class="cover-kicker">AI × 教育　知史识地</div>
       <h1 id="overtureHeadline">山河有迹<span aria-hidden="true">古今</span></h1>
-      <p>循着人物的足迹，读懂课本里的山河。</p>
+      <p>跟着人物的足迹，读懂课本里的故事。</p>
       <div id="overtureRouteCards" role="group" aria-label="选择人物，翻开图册"></div>
       <button type="button" class="skill-link" id="createStory" disabled>＋ 创作新卷 · Skill <span>写一个人物，或你自己的故事 →</span></button>
       <p id="coverError" role="alert" hidden>图册加载失败，请刷新重试。</p>
@@ -42,19 +42,6 @@
       <button id="appreciateBtn" type="button" disabled aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l6-6 5 5 3-3 4 4M15 9h.1"/></svg><span>赏画 · 全图册</span></button>
     </footer>
   </section>
-  <dialog id="guide" aria-labelledby="guideTitle" closedby="any">
-    <form method="dialog" class="modal-holo">
-      <div class="modal-holo__head"><h2 id="guideTitle">读图指南</h2><button class="micro-pill">关闭</button></div>
-      <p>选一卷，点地图或年表逐站阅读。选「按年代」看各站相隔多少年。播放时可开关语音，也可以只看一个阶段。</p>
-      <p><strong>赏画</strong>　从封面或正文插画打开图册，滑动或按左右键翻页。按 Esc 返回原处。</p>
-      <p><strong>读故事</strong>　核对文献，完成随堂测。连线仅示先后，古行时间按假设日行速度估算。</p>
-      <p><strong>客流与周边</strong>　按原报告切换工作日和周末或节假日。颜色越暖，站点客流越高。点图表跳到对应站点。</p>
-      <p><strong>去研学</strong>　查看今日参访点，或用高德地图扫码打开全卷。</p>
-      <details><summary>制图题记</summary><p>2026 高德空间智能开发者大赛 · V2 图师独立应用</p>
-        <p>两卷收录 27 条文献引用。13 个参访点、65 组周边检索和 11 段驾车路线来自高德开放平台。站点坐标采用 GCJ-02。插画为艺术演绎。</p>
-        <p>打开人物卷后自动载入高德街道地图，可切换卫星影像或夜读。地图需要联网。点击左上山河印可回封面续读。</p></details>
-    </form>
-  </dialog>
   <div id="reader" hidden>
   <a class="skip-link" href="#storyDeck">跳至本站故事</a>
   <header class="hud-compass">
@@ -164,6 +151,8 @@
             </section>
             <section class="deck-section" aria-labelledby="sec-instant-go">
               <div class="sec-head"><span class="sec-kicker" id="sec-instant-go">前往本站参访点</span></div>
+              <p id="visitPlace" class="deck-prose"></p>
+              <p id="visitAddress" class="method-note"></p>
               <div class="dispatch-grid" id="dispatchActionGrid"></div>
             </section>
           </div>
