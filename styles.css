@@ -799,3 +799,5 @@ body:has(#gallery[open]) { overflow: hidden; }
   .brand span {font-size:19px;}
   .cover-foot > span {max-width:51%;}
 }
+#visitPlace { font-weight:650; color:var(--jade); }
+#visitAddress { margin:2px 0 14px; }

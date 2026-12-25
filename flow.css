@@ -78,3 +78,7 @@
   #flowKey i {width:32px;}
   .map-legend:has(#flowKey:not([hidden])) { gap:6px; font-size:13px; }
 }
+
+.flow-inquiry { margin:16px 0; padding:10px 12px; border-left:3px solid var(--jade); background:var(--paper); }
+.flow-inquiry strong { color:var(--jade); }
+.flow-inquiry p { margin-top:4px; line-height:1.75; }
