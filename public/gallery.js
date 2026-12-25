@@ -22,7 +22,7 @@ document.body.append(dialog);
 
 const find = (id) => dialog.querySelector('#' + id);
 const frame = find('artFrame');
-let pages, index, read;
+let pages, index, read, pending;
 
 function turn(to) {
   index = Math.max(0, Math.min(pages.length - 1, to));
@@ -35,15 +35,25 @@ function turn(to) {
   find('artRead').textContent = index ? '读这一站  →' : '返回选卷';
 
   const img = new Image();
+  pending = img;
+  frame.setAttribute('aria-busy', 'true');
+  if (!frame.querySelector('img')) frame.textContent = '正在展开画卷…';
   img.alt = page.title;
+  img.onload = async () => {
+    await img.decode().catch(() => {});
+    if (pending !== img) return;
+    frame.style.setProperty('--art-backdrop', 'url("' + img.src + '")');
+    frame.replaceChildren(img);
+    frame.removeAttribute('aria-busy');
+  };
   img.onerror = () => {
-    if (img.parentNode !== frame) return;
+    if (pending !== img) return;
+    frame.removeAttribute('aria-busy');
     const retry = document.createElement('button');
     retry.textContent = '画面加载失败，点击重试';
     retry.onclick = () => turn(index);
     frame.replaceChildren(retry);
   };
-  frame.replaceChildren(img);
   img.src = page.src;
 }
 

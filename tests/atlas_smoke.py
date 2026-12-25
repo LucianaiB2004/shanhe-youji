@@ -103,7 +103,8 @@ def verify_gallery_and_timeline(page, chapters):
     for idx in range(1, total_images):
         page.keyboard.press('ArrowRight')
         expect(find('#artCounter')).to_have_text(f'{str(idx + 1).zfill(2)} / {total_images}')
-        page.wait_for_function("document.querySelector('#artFrame img')?.naturalWidth > 0")
+        page.wait_for_function("!document.querySelector('#artFrame').hasAttribute('aria-busy') && document.querySelector('#artFrame img')?.naturalWidth > 0")
+        expect(find('#artFrame img')).to_have_attribute('alt', find('#artTitle').inner_text())
 
     # Jump straight into the last station from the gallery.
     last_station = chapters[-1]['events'][-1]
@@ -599,7 +600,9 @@ def verify_guide(page, chapters):
             page.set_viewport_size({'width': [1440, 320][index], 'height': [900, 568][index]})
             expect(find('#guide')).to_be_visible()
             find('.guide-choices button').nth(index).click()
-            expect(find('#guide img, #guide picture, #guide svg')).to_have_count(0)
+            expect(find('#guide picture img')).to_be_visible()
+            expect(find('#guide [data-tab=story] img')).to_have_attribute('src', station['mediaUrl'])
+            page.wait_for_function("Array.from(document.querySelectorAll('#guide img:not([loading=lazy])')).every(i => i.naturalWidth > 0)")
             expect(find('#guide ol li')).to_have_count(3)
             expect(find('#guide ol li span')).to_have_text(['一', '二', '三'])
             expect(find('.guide-passes strong')).to_have_text(['史 × 地', '古 × 今', '图 × 行'])
@@ -621,6 +624,11 @@ def verify_guide(page, chapters):
     page.click('#guide [data-section="compare"]')
     expect(find('#guideRows button')).to_have_count(13)
     expect(find('#guideResult')).to_contain_text('73.4')
+    find('.guide-switch button').last.click()
+    expect(find('#guideRows button:visible')).to_have_count(5)
+    find('.guide-switch button').first.click()
+    expect(find('#guideRows button:visible')).to_have_count(8)
+    assert find('#compare').evaluate('e => e.offsetHeight + document.querySelector("#guide header").offsetHeight <= innerHeight')
     page.click('#guideRows [data-visit="chengdu-214"]')
     expect(find('#hpanel-radar')).to_be_visible()
     expect(find('#deckStationTitle')).to_have_text(chapters[0]['events'][6]['title'])

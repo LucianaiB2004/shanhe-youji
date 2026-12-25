@@ -8,7 +8,7 @@ guide.setAttribute('aria-labelledby', 'guideTitle');
 guide.setAttribute('closedby', 'any');
 guide.innerHTML = `
   <header>
-    <h2 id="guideTitle">读图指南</h2>
+    <h2>山河有迹</h2>
     <nav aria-label="指南目录">
       <button data-section="read">三遍读法</button>
       <button data-section="compare">比客流</button>
@@ -19,16 +19,26 @@ guide.innerHTML = `
   </header>
   <article>
     <div class="guide-lead">
-      <div>
-        <h3>灵魂三问</h3>
-        <ol>
-          <li><span>一</span><div>背过「大江东去」，<br>那段江在<b>哪里</b>？</div></li>
-          <li><span>二</span><div>一千年过去，<br>江边还记得<b>谁</b>？</div></li>
-          <li><span>三</span><div>把你的足迹连起来，<br>又是怎样的<b>故事</b>？</div></li>
-        </ol>
+      <picture>
+        <source media="(max-width:700px)" srcset="./assets/media/overture-shanshui-960.webp">
+        <img src="./assets/media/overture-shanshui-1536.webp" alt="青绿山水间的临江亭阁" width="1536" height="1024">
+      </picture>
+      <small><img src="./assets/brand/seal-96.webp" width="30" height="30" alt=""> AI × 教育　·　知史识地</small>
+      <h2 id="guideTitle">读图指南</h2>
+      <p>跟着人物的足迹，读懂课本里的故事</p>
+      <div>我们在语文书里读赤壁，在地理书里找长江。<br>苏轼站在江边时，这两页书原本就在一起。</div>
+      <div class="guide-stats">
+        <div><b>13</b>站足迹</div><div><b>27</b>条文献引用</div>
+        <div><b>65</b>组周边检索</div><div><b>11</b>段驾车路线</div>
       </div>
-      <p>我们在语文书里读赤壁，在地理书里找长江。<br>苏轼站在江边时，这两页书原本就在一起。</p>
-      <small>知史识地　／　AI 史地读本　·　两卷十三站</small>
+    </div>
+    <div class="guide-questions">
+      <h3>灵魂三问</h3>
+      <ol>
+        <li><span>一</span>「大江东去」，写的是哪段江？</li>
+        <li><span>二</span>一千年后，江边还记得谁？</li>
+        <li><span>三</span>你的足迹，又能讲出什么故事？</li>
+      </ol>
     </div>
     <section id="read">
       <div class="guide-head">
@@ -43,7 +53,7 @@ guide.innerHTML = `
           <strong>史 <em>×</em> 地</strong>
           <div><small>第一遍　·　读故事</small><h4>历史与地理的结合</h4>
             <p>读历史，知道发生了什么。打开地图，再问一句，为什么偏偏在这里？</p>
-            <button data-tab="story"><b id="guidePrompt"></b><span></span></button>
+            <button data-tab="story"><span class="guide-scene" aria-hidden="true"><img alt=""><i></i></span><span class="guide-case"><b id="guidePrompt"></b><span></span></span></button>
             <small>高德地图　／　对照山河、距离和今天的路线</small>
           </div>
         </div>
@@ -51,15 +61,15 @@ guide.innerHTML = `
           <strong>古 <em>×</em> 今</strong>
           <div><small>第二遍　·　看客流与周边</small><h4>古代与今天的对比</h4>
             <p>把时间拨到今天。谁会经过这里？他们几点来，又为什么停下脚步？</p>
-            <button data-tab="radar"><b></b><span></span></button>
-            <small>高德千舆　／　看一公里内的客流、来访人群和商铺</small>
+            <button data-tab="radar"><span class="guide-scene" aria-hidden="true"><i></i><i></i></span><span class="guide-case"><b></b><span></span></span></button>
+            <small>高德千舆　／　一公里内的工作日日均客流</small>
           </div>
         </div>
         <div>
           <strong>图 <em>×</em> 行</strong>
           <div><small>第三遍　·　去研学</small><h4>课堂与实地的连接</h4>
             <p>带着一个问题出发。到了现场，找一条课本里没有写下的线索。</p>
-            <button data-tab="depart"><b></b><span></span></button>
+            <button data-tab="depart"><span class="guide-scene"><i></i></span><span class="guide-case"><b></b><span></span></span></button>
             <small>高德 MCP　／　扫码带走整卷参访点</small>
           </div>
         </div>
@@ -68,14 +78,20 @@ guide.innerHTML = `
     <section id="compare">
       <h3>名气大的地方，<wbr>今天一定人多吗？</h3>
       <div id="guideResult" aria-live="polite"></div>
-      <div class="guide-source">高德千舆　·　2026.12.15 — 12.21<span>工作日日均客流（万人次）　点站名查看详情 →</span></div>
-      <div id="guideRows" aria-live="polite"></div>
-      <small>随书报告约数，参访点半径 1 公里，含过路人，不能当作入园人数。正文优先展示本机导入的数据。</small>
-      <div class="guide-reflect">
-        <h4>哪一站对后人的影响更深？</h4>
-        <p>武侯祠旁就是锦里，逛街的人也会被计入。东坡书院周边的客流在苏轼卷里最少，可一座书院、一个地名、一首词，又影响了多少人？</p>
+      <div class="guide-source">高德千舆 · 2026.12.15 — 12.21<span>工作日日均（万人次） · 点站名查看详情 →</span></div>
+      <div class="guide-switch" role="group" aria-label="选择对照卷">
+        <button aria-pressed="true">蜀汉纪 · 刘备</button><button aria-pressed="false">东坡志 · 苏轼</button>
       </div>
+      <div id="guideRows" aria-live="polite"></div>
+      <small>随书报告 · 半径 1 公里，含过路人。正文优先显示本机导入数据。</small>
     </section>
+    <aside class="guide-reflect">
+      <img src="./assets/media/story-danzhou.webp" width="174" height="108" alt="苏轼在儋州" loading="lazy">
+      <div>
+        <h4>哪一站对后人的影响更深？</h4>
+        <p>逛锦里的人也算在武侯祠周边。可一座书院、一首词的影响，该怎么数？</p>
+      </div>
+    </aside>
     <section id="amap">
       <h3>地图有很多，<wbr>为什么选高德？</h3>
       <p>老师说「周六去赤壁」。搜到一个地址，全班就能出发了吗？</p>
@@ -120,6 +136,18 @@ guide.innerHTML = `
   </article>`;
 document.body.append(guide);
 
+// Animate each example once as it enters the scrolling dialog, including on touch screens.
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('guide-entered');
+      reveal.unobserve(entry.target);
+    }
+  }, { root: guide, threshold: 0.25 });
+  guide.querySelectorAll('.guide-passes button, #guideRows').forEach(el => reveal.observe(el));
+}
+
 const shortNames = {
   'gongan-209': '荆州古城',
   'baidi-223': '白帝城景区停车场',
@@ -131,18 +159,20 @@ const shortNames = {
 const examples = [
   {
     id: 'changban-208',
+    scene: ['襄阳　→　当阳', 'chengdu-214', '成都武侯祠', '长坂坡公园', '当阳 · 长坂路'],
     passes: [
       ['刘备先走，为什么还被追上了？', '襄阳到当阳约 134 公里。带着百姓的队伍，走得过轻骑吗？'],
-      ['今天的长坂，几点最忙？', '工作日下午五点是客流高峰。看看公园旁有哪些店和车站。'],
-      ['长坂坡公园，谁的名字最常出现？', '当阳 · 长坂路　／　记下碑文里的人名，再翻一翻史书。'],
+      ['今天的长坂，几点最忙？', '工作日下午五点是高峰。对比武侯祠，猜猜有多少人是去读三国的。'],
+      ['长坂坡公园，谁的名字最常出现？', '记下碑文里的人名，再翻一翻史书。'],
     ],
   },
   {
     id: 'sushi-huangzhou-1082',
+    scene: ['武汉　→　黄州', 'sushi-hangzhou-1071', '杭州苏堤', '东坡赤壁', '黄冈 · 公园路 11 号'],
     passes: [
-      ['苏轼眼前的赤壁，就是周瑜的战场吗？', '一处在武汉上游，一处在下游。沿着长江，找一找黄州。'],
-      ['到了周末，两处东坡旧迹都更热闹吗？', '比起工作日，苏堤周边日均客流从 3.88 万升到 7.18 万，东坡赤壁却从 8.9 万降到 8.33 万人次。'],
-      ['站到江边，还看得见词里的景色吗？', '黄冈 · 公园路 11 号　／　读一句「乱石穿空」，找一找眼前的景。'],
+      ['苏轼眼前的赤壁，是周瑜的战场吗？', '一处在武汉上游，一处在下游。沿着长江，找一找黄州。'],
+      ['到了周末，两处东坡旧迹都更热闹吗？', '周末，苏堤周边日均升到 7.18 万人次，东坡赤壁却降到 8.33 万。'],
+      ['站到江边，还看得见词里的景色吗？', '读一句「乱石穿空」，找一找眼前的景。'],
     ],
   },
 ];
@@ -153,6 +183,23 @@ guide.onclose = () => {
 };
 for (const button of guide.querySelectorAll('[data-section]')) {
   button.onclick = () => find('#' + button.dataset.section).scrollIntoView();
+}
+
+const switches = [...guide.querySelectorAll('.guide-switch button')];
+function chartPage(index) {
+  switches.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  find('#guideRows').dataset.volume = index;
+}
+switches.forEach((button, i) => button.onclick = () => chartPage(i));
+
+let metrics;
+function preview({ id, scene }) {
+  const bars = guide.querySelectorAll('[data-tab=radar] i');
+  const values = [metrics?.[scene[1]], metrics?.[id]];
+  bars.forEach((bar, i) => {
+    bar.textContent = scene[i + 2] + (values[i] ? '  ' + values[i] + ' 万人次' : '');
+    bar.style.setProperty('--bar', values[i] ? (values[i] / Math.max(...values) * 100) + '%' : '0%');
+  });
 }
 
 async function compare(chapters, requestReports) {
@@ -166,6 +213,8 @@ async function compare(chapters, requestReports) {
     rows.textContent = '暂时无法按相同口径比较十三站，请稍后重新打开指南。';
     return;
   }
+  metrics = Object.fromEntries(all.map(r => [r.event.id, r.work]));
+  preview(examples[Number(guide.dataset.example)]);
   const max = Math.max(...all.map(r => Number(r.work)));
   rows.replaceChildren(...groups.map((group, index) => {
     const column = document.createElement('div');
@@ -190,7 +239,7 @@ async function compare(chapters, requestReports) {
   find('#guideResult').innerHTML = `
     <div>古隆中<b>${daily('xinye-201').toFixed(2)}<small>万人次</small></b></div>
     <div>成都武侯祠<b>${daily('chengdu-214')}<small>万人次</small></b></div>
-    <div>武侯祠周边客流约为古隆中的<b>${ratio.toFixed(1)} 倍</b></div>`;
+    <div>武侯祠约为古隆中的<b>${ratio.toFixed(1)} 倍</b></div>`;
 }
 
 export function openGuide(chapters, visit, create, requestReports) {
@@ -202,11 +251,18 @@ export function openGuide(chapters, visit, create, requestReports) {
   }
   const choices = [...guide.querySelectorAll('.guide-choices button')];
   function choose(index) {
-    const { id, passes } = examples[index];
+    const { id, passes, scene } = examples[index];
+    guide.dataset.example = index;
+    const events = chapters.flatMap(c => c.events);
+    const current = events.find(e => e.id === id);
+    find('[data-tab=story] img').src = current.mediaUrl;
+    find('[data-tab=story] i').textContent = scene[0];
+    find('[data-tab=depart] i').textContent = scene[4];
+    preview(examples[index]);
     choices.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === index)));
     guide.querySelectorAll('.guide-passes > div').forEach((panel, i) => {
       panel.querySelector('button b').textContent = passes[i][0];
-      panel.querySelector('button span').textContent = passes[i][1];
+      panel.querySelector('.guide-case span').textContent = passes[i][1];
       const button = panel.querySelector('button');
       button.onclick = () => go(id, button.dataset.tab);
     });
@@ -222,6 +278,7 @@ export function openGuide(chapters, visit, create, requestReports) {
     guide.close();
     create();
   };
+  chartPage(0);
   choose(1);
   find('details').open = false;
   guide.showModal();
