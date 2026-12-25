@@ -8,99 +8,76 @@ guide.setAttribute('closedby', 'any');
 guide.innerHTML = `
   <header>
     <h2 id="guideTitle">读图指南</h2>
-    <button type="button" class="micro-pill" id="closeGuide" autofocus>关闭</button>
+    <button type="button" id="closeGuide" autofocus>关闭</button>
   </header>
-  <div class="guide-body">
-    <h3>跟着人物的足迹，<span>读懂课本里的故事。</span></h3>
-    <p>读历史，我们问「发生了什么？」看地图，我们多问一句「为什么偏偏在这里？」在「知史识地」，你可以从刘备、苏轼的故事开始，也可以请 AI 把你喜欢的人物和故事整理成一堂自己的史地课。</p>
+  <article>
+    <h3>灵魂三问</h3>
+    <ol>
+      <li><span aria-hidden="true">一</span><div>背过「大江东去」，<wbr>你能在地图上找到那段江吗？</div></li>
+      <li><span aria-hidden="true">二</span><div>一千年后，<wbr>江边还留着苏轼的哪些痕迹？</div></li>
+      <li><span aria-hidden="true">三</span><div>把你走过的地方连起来，<wbr>会讲出一个怎样的故事？</div></li>
+    </ol>
+    <h3>把历史课和地理课放在同一张地图上</h3>
+    <p>小时候，我们在语文书里读赤壁，在地理书里找长江。可苏轼站在江边时，这两页书原本就在一起。</p>
+    <p>「知史识地」把历史和地理放回一张地图，让孩子带着问题去读课本。先跟刘备走到长坂，或陪苏轼看一看黄州的江水。等你也有了想讲的故事，就请 AI 帮你整理成一卷自己的地图。</p>
     <div class="guide-choices" role="group" aria-label="选一位人物试读">
-      <button type="button">蜀汉纪 · 刘备</button>
-      <button type="button">东坡志 · 苏轼</button>
+      <button type="button">刘备 · 当阳长坂</button>
+      <button type="button">苏轼 · 黄州赤鼻矶</button>
     </div>
-    <div class="guide-lesson">
-      <figure>
-        <img alt="">
-        <figcaption><span></span><strong></strong></figcaption>
-      </figure>
-      <div class="guide-steps">
-        <button data-tab="story"><b>读故事</b><span></span></button>
-        <button data-tab="radar"><b>客流与周边</b><span></span></button>
-        <button data-tab="depart"><b>去研学</b><span></span></button>
-      </div>
-    </div>
-    <aside><strong>哪一站对后人的影响更深？</strong> 一条街很热闹，也许只是因为大家上班都要经过那里。再找一找，今天还有哪些地名、纪念馆或课文，讲着这个人的故事？选两站，说说你的理由。</aside>
-    <section>
-      <h4>为什么选高德？</h4>
-      <p>假如你要带全班去东坡赤壁，只知道它在哪里，够吗？哪天人少，附近有没有公交站，从学校怎么走？高德千舆帮你比较往日的客流，高德地图帮你找到车站、规划路线。课堂上研究的那个点，出门时还能接着用。</p>
-      <dl>
-        <dt>高德地图</dt><dd>用高德 JS API 看江河与城市，切到卫星影像认地形。高德 Web 服务帮我们核对今天的参访点、周边设施和驾车路线。</dd>
-        <dt>高德千舆</dt><dd>比较各站附近一天有多少人次经过、几点最忙、周围有哪些店。图上的颜色越暖，站点客流越高。这里展示的是报告统计期内的客流，包含路过的人。</dd>
-        <dt>高德 Skill</dt><dd>高德「个人专属地图」Skill 教 AI 怎样查地点、排路线。我们参考这套做法，把课本里的古地名对应到今天能导航的参访点。</dd>
-        <dt>高德 MCP</dt><dd>制作图册时，我们调用高德 MCP 专属地图接口，把每卷的参访点存成一张地图。打开「去研学」，用手机高德扫码，就能带着整卷出发。</dd>
-      </dl>
-    </section>
-    <section class="guide-create">
-      <h4>下一卷，想写谁？</h4>
-      <p>可以写李白，也可以写自己。试着讲讲「我第一次离开家乡，去了哪里？」选两处公共地标，把回忆和「知史识地」自制的创作 Skill 交给 AI。核对它整理的时间和地点，导入生成的 JSON，就能在地图上重走这段路。</p>
-      <button class="cta-gold" id="guideCreate">创作新卷 · Skill →</button>
-    </section>
-    <details><summary>读图操作与资料说明</summary>
-      <p>点地图编号或年表切换站点。「按年代」可以看相隔几年，播放时可开关语音。读完故事试试随堂测。点左上角的山河印返回封面，稍后可续读。</p>
-      <p>点插画或「赏画」打开图册，滑动或按左右键翻页，按 Esc 返回。地图需联网，连线仅示先后，古行用时按假设速度估算，插画为艺术演绎。</p>
-      <p>两卷共 13 站、27 条文献引用、65 组周边检索和 11 段驾车路线。站点采用 GCJ-02 坐标。古地名与今天的参访点可能有距离，请留意各站说明，出发前核实开放情况。</p>
-      <p>2026 高德空间智能开发者大赛 · V2 图师独立应用</p>
+    <p id="guidePrompt" aria-live="polite"></p>
+    <nav aria-label="从这一站开始">
+      <button data-tab="story">读故事</button>
+      <button data-tab="radar">客流与周边</button>
+      <button data-tab="depart">去研学</button>
+    </nav>
+    <h3>为什么选高德？</h3>
+    <p>在地图上找到东坡赤壁，只回答了「在哪儿」。假如周末要带全班去，几点人少？附近有公交站吗？下了车，往哪儿走？</p>
+    <p><strong>高德千舆</strong>让我们看到各站过去一段时间的客流高峰、来访人群和周边店铺。试着比较杭州的苏堤和黄州的东坡赤壁。经过的人多，也许只是因为上班顺路。要说苏轼在哪里留下的影响更深，还得看看谁在念他的诗，哪条路留着他的名字。</p>
+    <p>我们参考<strong>高德个人专属地图 Skill</strong>查地点、排路线的方法，用高德 Web 服务核对今天的地址、车站和行车路线。高德 JS API 让你在图上看清山河，<strong>高德 MCP 专属地图接口</strong>把一卷的参访点放进手机地图。离得近，就点「去研学」，带着课本到江边读一遍。</p>
+    <h3>下一卷，写谁？</h3>
+    <p>两卷十三站只是开头。我们把编一卷故事的方法写成了创作 Skill。你可以请 AI 找出李白诗里的地名，也可以讲讲自己从老家到新学校的那一年。选两个地方，核对时间、地点和出处，把 AI 整理的 JSON 导入，就能在地图上重走这段路。</p>
+    <button id="guideCreate">写自己的故事 →</button>
+    <h3>以后，希望把这堂课带到每个人的家乡</h3>
+    <p>我们想让孩子直接对着地图提问，让 AI 把回答和出处放在一起。再往后，老师可以把全班的走访笔记合成一张家乡地图，留给下一届同学接着写。</p>
+    <p class="guide-end">也许有一天，你放学路上天天经过的那座桥，就成了别人读历史的第一站。</p>
+    <details><summary>操作与资料说明</summary>
+      <p>点地图编号或年表切换站点。选「按年代」看两站相隔几年。播放时可开关语音。点插画或「赏画」打开图册，按 Esc 返回。左上角的山河印可回封面续读。</p>
+      <p>地图需要联网。连线仅示先后，古行用时按假设速度估算。插画为艺术演绎。热度颜色越暖，站点日均客流越高，统计包含过路人。出行前请核实开放情况。</p>
+      <p>两卷共 27 条文献引用、65 组周边检索和 11 段驾车路线。站点采用 GCJ-02 坐标。今天的参访点与古址可能有距离，请留意各站说明。</p>
     </details>
-  </div>`;
+  </article>`;
 document.body.append(guide);
 
 const examples = [
-  {
-    id: 'changban-208',
-    question: '刘备为什么在长坂被追上？',
-    story: '从襄阳往南找到当阳。一队人带着家人和行李步行，另一队骑着快马追赶。看看史书里两队人一天各走了多远。',
-    radar: '今天的长坂和成都，哪一站附近更热闹？看看高德千舆的客流，再比一比两地周围的展馆和车站。',
-    depart: '如果你住在当阳附近，和家人去长坂坡公园，找一处讲述三国故事的印记。'
-  },
-  {
-    id: 'sushi-huangzhou-1082',
-    question: '苏轼写的赤壁，就是周瑜打仗的地方吗？',
-    story: '读到「人道是，三国周郎赤壁」，先在地图上找黄州。顺着长江看看，苏轼眼前的江岸和他想象中的战场在哪里？',
-    radar: '把黄州的东坡赤壁和杭州的苏堤放在一起看。哪一站周末比工作日更热闹？你猜是什么吸引了大家？',
-    depart: '如果你在黄冈，和家人去东坡赤壁。面向长江读一遍「大江东去」，看看你眼前的江水流向哪边。'
-  }
+  ['changban-208', '刘备带着百姓和行李南下，曹军骑马追赶。从襄阳到当阳，刘备为什么没能甩开追兵？'],
+  ['sushi-huangzhou-1082', '苏轼写下「人道是，三国周郎赤壁」。他眼前的江岸，就是周瑜打仗的地方吗？'],
 ];
-
 const choices = [...guide.querySelectorAll('.guide-choices button')];
-const steps = [...guide.querySelectorAll('[data-tab]')];
 guide.querySelector('#closeGuide').onclick = () => guide.close();
 guide.onclose = () => {
   if (new URLSearchParams(location.search).get('view') === 'guide') history.replaceState(null, '', location.pathname);
 };
 
 export function openGuide(chapters, visit, create) {
-  function choose(example) {
-    const volume = chapters.findIndex(c => c.events.some(e => e.id === example.id));
-    const station = chapters[volume].events.findIndex(e => e.id === example.id);
-    const event = chapters[volume].events[station];
-    choices.forEach((btn, i) => btn.setAttribute('aria-pressed', String(examples[i] === example)));
-    guide.querySelector('img').src = event.mediaUrl;
-    guide.querySelector('figcaption span').textContent = event.ancientPlace + ' · ' + event.yearLabel;
-    guide.querySelector('figcaption strong').textContent = example.question;
-    for (const button of steps) {
-      const tab = button.dataset.tab;
-      button.querySelector('span').textContent = example[tab];
+  function choose(index) {
+    const [id, prompt] = examples[index];
+    const volume = chapters.findIndex(c => c.events.some(e => e.id === id));
+    const station = chapters[volume].events.findIndex(e => e.id === id);
+    choices.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === index)));
+    guide.querySelector('#guidePrompt').textContent = prompt;
+    for (const button of guide.querySelectorAll('[data-tab]')) {
       button.onclick = () => {
         guide.close();
-        visit(volume, station, tab);
+        visit(volume, station, button.dataset.tab);
       };
     }
   }
-  choices.forEach((button, i) => button.onclick = () => choose(examples[i]));
+  choices.forEach((button, i) => button.onclick = () => choose(i));
   guide.querySelector('#guideCreate').onclick = () => {
     guide.close();
     create();
   };
-  choose(examples[0]);
+  choose(1);
   guide.querySelector('details').open = false;
   guide.showModal();
   guide.scrollTop = 0;

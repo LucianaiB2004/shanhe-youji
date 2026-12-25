@@ -362,14 +362,12 @@ function renderOvertureCards() {
     btn.type = 'button';
     btn.className = 'route-slate';
     btn.dataset.chapter = chapter.id;
-    const name = chapter.protagonist.name;
     const events = chapter.events;
-    const title = chapter.shortTitle.split('·')[0].trim();
     btn.innerHTML = `
       <span class="route-portrait" aria-hidden="true"></span>
-      <span class="route-name">${escapeHtml(name)}<small>${escapeHtml(title)}</small></span>
+      <span class="route-name">${escapeHtml(chapter.shortTitle)}</span>
       <span class="route-question">${escapeHtml(chapter.question || chapter.title)}</span>
-      <span class="route-action">${events.length} 站<svg width="32" height="14" viewBox="0 0 32 14" aria-hidden="true"><path d="M1 7h29l-7-6M30 7l-7 6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span>`;
+      <span class="route-action">${events.length} 站 · ${escapeHtml(chapter.eraSpan.replace('公元 ', '').replace(' 至 ', '—'))}</span>`;
     btn.addEventListener('click', () => openBook(index));
     box.append(btn);
   });
