@@ -8,6 +8,22 @@ const evidence = Promise.all([
   fetch('./data/qianyu-evidence.json').then(r => r.ok ? r.json() : null),
 ]).catch(() => null);
 
+const fieldQuestions = {
+  'zhuo-161': '三义宫的名字让你想起刘备的哪段故事？翻翻本站史料，哪些事有记载，哪些来自后人的讲述？',
+  'xuzhou-194': '徐州博物馆周围有多少人经过？假如想知道其中有多少人知道刘备曾到过徐州，你会怎么问？',
+  'xuchang-198': '读的是刘备，地图上却标着曹丞相府。只看今天景点的名字，会漏掉谁的故事？',
+  'xinye-201': '同样讲刘备和诸葛亮，把古隆中和成都武侯祠附近的街道放大看看。哪一处更容易把过路人也算进去？',
+  'changban-208': '走过长坂路的人，有多少是为刘备而来？看一看公园旁的店铺和车站，给傍晚的高峰找两种解释。',
+  'gongan-209': '刘备驻扎的公安与今天参访的荆州古城隔着长江。这里的客流能替对岸作证吗？',
+  'chengdu-214': '有人去武侯祠看刘备的故事，有人去旁边的锦里吃饭。只看这一公里的人次，分得出他们吗？',
+  'baidi-223': '地图把参访点定在景区停车场。想知道有多少人专程来寻访刘备托孤的地方，还需要问谁？',
+  'sushi-hangzhou-1071': '有人来西湖散步，有人来找苏轼。假如只能给路人提一个问题，你怎么知道他们是否了解苏堤的来历？',
+  'sushi-mizhou-1075': '超然台藏在今天的街道里。你能在附近找到几个跟苏轼有关的名字？换到黄州再找一次。',
+  'sushi-huangzhou-1082': '东坡赤壁和苏堤到了周末，客流变化一样吗？看看江边的商铺，想想除了读苏轼的词，人们还会来做什么。',
+  'sushi-huizhou-1094': '惠州和杭州都有西湖。比过客流，再各找一处纪念苏轼的地方。两座城记住的是同一段往事吗？',
+  'sushi-danzhou-1097': '假如今天只有一个班来东坡书院，孩子们回去后又把苏轼的故事讲给家人听，这份影响会算在客流里吗？',
+};
+
 // Nonlinear color steps keep the smaller stations visible on a shared axis.
 function color(ratio) {
   return ['#008acc','#009771','#eab800','#f07714','#d72c2c'][Math.min(4, Math.floor(Math.sqrt(ratio) * 5))];
@@ -200,7 +216,7 @@ export function renderFlow(chapter, index, local, reports, onStation, onImport, 
   if (!chapter.custom) {
     const inquiry = element('aside', null, 'flow-inquiry');
     inquiry.append(element('strong', '古今对读 · 人多，影响就更大吗？'),
-      element('p', '上班、上学的人也会经过这里。挑两站比一比，除了客流，你还能从哪些地名、建筑或课文里找到' + chapter.protagonist.name + '留下的痕迹？'));
+      element('p', fieldQuestions[event.id] ?? '除了客流，你还能从哪些地名、建筑或课文里找到' + chapter.protagonist.name + '留下的痕迹？'));
     content.append(inquiry);
   }
   content.append(extra, source);

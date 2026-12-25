@@ -393,7 +393,7 @@ async function showGuide() {
     openGuide(published, (volume, station, tab) => {
       openBook(volume, station);
       selectHoloTab(document.getElementById('htab-' + tab), true);
-    }, showStudio);
+    }, showStudio, requestReports);
   } catch {
     window.alert('读图指南未能加载，请刷新重试。');
   }
@@ -978,12 +978,22 @@ document.getElementById('nextStationBtn').addEventListener('click', () => advanc
 let renderFlow, reports, loadingReports;
 const receipt = document.getElementById('importReceipt');
 
+let pendingReports;
+function requestReports() {
+  if (reports) return Promise.resolve(reports);
+  return pendingReports ??= fetch('./data/qianyu.json', { signal: AbortSignal.timeout?.(12000) })
+    .then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(data => {
+      if (!data) pendingReports = null;
+      return data;
+    });
+}
+
 async function loadReports() {
   if (loadingReports || reports) return;
   loadingReports = true;
   try {
-    const request = fetch('./data/qianyu.json', { signal: AbortSignal.timeout?.(12000) })
-      .then(r => r.ok ? r.json() : null).catch(() => null);
+    const request = requestReports();
     ({ renderFlow } = await import('./qianyu-view.js'));
     // Local imports must stay readable even if the separate report file is slow.
     if (Object.keys(localQianyuSlots).length) refreshFlow();
