@@ -603,6 +603,12 @@ def verify_guide(page, chapters):
             expect(find('#guide picture img')).to_be_visible()
             expect(find('#guide [data-tab=story] img')).to_have_attribute('src', station['mediaUrl'])
             page.wait_for_function("Array.from(document.querySelectorAll('#guide img:not([loading=lazy])')).every(i => i.naturalWidth > 0)")
+            expect(find('.guide-scene img')).to_have_count(3)
+            assert find('.guide-passes > div').evaluate_all('''panels => panels.every(panel => {
+                const title = panel.querySelector('strong').getBoundingClientRect();
+                const art = panel.querySelector('.guide-scene').getBoundingClientRect();
+                return art.top > title.top && art.left < title.left + title.width / 2 && art.height > 100;
+            })''')
             expect(find('#guide ol li')).to_have_count(3)
             expect(find('#guide ol li span')).to_have_text(['一', '二', '三'])
             expect(find('.guide-passes strong')).to_have_text(['史 × 地', '古 × 今', '图 × 行'])
@@ -612,7 +618,8 @@ def verify_guide(page, chapters):
             expect(find('#guide .guide-choices [aria-pressed=true]')).to_contain_text(station['ancientPlace'])
             expect(find('#guidePrompt')).to_contain_text(['刘备', '苏轼'][index])
             assert find('#guide').evaluate('e => e.scrollWidth <= e.clientWidth + 1')
-            page.click(f'#guide [data-tab="{tab}"]')
+            target = f'#guide [data-tab="{tab}"]'
+            page.click(target + (' .guide-scene' if index else ' .guide-case'))
             expect(find('#deckStationTitle')).to_have_text(station['title'])
             expect(find('#htab-' + tab)).to_have_attribute('aria-selected', 'true')
             if tab == 'radar':

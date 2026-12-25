@@ -25,7 +25,7 @@ const reportPath = join(pub, 'data', 'qianyu.json');
 
 const modules = readdirSync(pub).filter(name => name.endsWith('.js') && name !== 'app.js');
 const art = [
-  'brand/seal-64.png', 'brand/seal-96.webp', 'brand/portraits.webp', 'brand/atlas-title.ttf', 'brand/OFL.txt',
+  'brand/seal-64.png', 'brand/seal-96.webp', 'brand/portraits.webp', 'brand/atlas-title.ttf', 'brand/guide-brush.ttf', 'brand/OFL.txt',
   'media/overture-shanshui-960.webp', 'media/overture-shanshui-1536.webp',
 ];
 for (const p of [htmlPath, cssPath, jsPath, dataPath, reportPath, join(pub, 'online-map.js'),
