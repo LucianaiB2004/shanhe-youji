@@ -1,0 +1,12 @@
+#qianyuModal { width:min(890px,96vw); max-height:96dvh; }
+#qianyuModal .modal-holo { height:min(820px,94dvh); gap:12px; padding:clamp(14px,3vw,28px); }
+#qianyuModal details { display:block; font-size:14px; color:var(--jade); }
+#qianyuModal summary { cursor:pointer; }
+#qianyuModal .modal-field__bar { gap:6px; }
+#qianyuModal label { font-weight:bold; }
+#qianyuPasteBox { flex:1; min-height:110px; resize:none; margin:0; color:#21483c; font:14px/1.8 Consolas,monospace; tab-size:2; }
+#qianyuModalStatus { overflow:auto; max-height:4em; }
+@media(max-width:520px),(max-height:650px){
+  #qianyuModal .modal-holo { gap:6px; padding:12px; }
+  #qianyuModal button { font-size:13px; min-height:34px; padding:4px 8px; }
+}
