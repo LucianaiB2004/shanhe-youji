@@ -1,3 +1,4 @@
+import { marker } from './places.js';
 import { summarize } from './qianyu-metrics.js';
 
 import { loadStyle } from './editor.js';
@@ -186,7 +187,13 @@ export function renderFlow(chapter, index, local, reports, onStation, onImport, 
   title.append(element('strong', event.ancientPlace + (m.heat ? ' · 热度' + m.heat : '')));
   if (m.radius) title.append(element('span', '半径 ' + (m.radius / 1000) + ' 公里'));
   content.append(title);
-  if (event.resolvedPoi?.name) content.append(element('p', '参访点 · ' + event.resolvedPoi.name, 'method-note'));
+  if (event.resolvedPoi?.name) {
+    const visit = element('a', '参访点 · ' + event.resolvedPoi.name + ' →', 'method-note');
+    visit.href = marker(event);
+    visit.target = '_blank';
+    visit.rel = 'noreferrer';
+    content.append(visit);
+  }
   const stats = element('div', null, 'flow-stats');
   for (const [key, name] of Object.entries(days)) {
     const peak = m[key + 'Peak'];

@@ -1,3 +1,4 @@
+import { around, marker, route } from './places.js';
 import { loadSdk } from './amap-loader.js';
 import { createNarrator, railWidth, timelineStops, travelMs } from './timeline.js';
 
@@ -249,6 +250,9 @@ const categories = [
   ['hotel', '住宿'],
   ['transitStops', '公共交通'],
 ];
+const searchTerm = key => ({
+  cultureAndRelics: '景点', dining: '美食', teaAndCafe: '咖啡 茶馆', hotel: '酒店', transitStops: '公交站',
+})[key];
 let comparisonId = null;
 const compareStations = document.getElementById('compareStations');
 const compareToggle = document.getElementById('toggleBenchmarkBtn');
@@ -301,10 +305,11 @@ function renderComparison() {
     const maximum = Math.max(1, ...(compare ? values : Object.values(here)));
     const bars = values.map((value, i) => {
       const place = i === 0 ? current : reference;
-      return `<div class="pair-bar" aria-label="${escapeHtml(place.ancientPlace)}，${label} ${value} 条">
-        <i><b style="width:${100 * value / maximum}%"></b></i><span>${value}</span></div>`;
+      const url = around(place.coordinates, searchTerm(key));
+      return `<a class="pair-bar" target="_blank" rel="noreferrer" href="${escapeHtml(url)}" aria-label="在高德搜索${escapeHtml(place.ancientPlace)}附近的${label}，快照 ${value} 条">
+        <i><b style="width:${100 * value / maximum}%"></b></i><span>${value}</span></a>`;
     });
-    return `<div class="pbar-row"><span>${label}</span><div>${bars.join('')}</div></div>`;
+    return `<div class="pbar-row"><a href="${escapeHtml(around(current.coordinates, searchTerm(key)))}" target="_blank" rel="noreferrer">${label}</a><div>${bars.join('')}</div></div>`;
   });
   document.getElementById('precisionMeterRows').innerHTML = rows.join('');
   const dates = new Set([current, ...(compare ? [reference] : [])].map((item) => {
@@ -668,8 +673,8 @@ function renderHoloDeck() {
 
   const modernName = [...new Set([poi.province, poi.city, poi.district, poi.name].filter(Boolean))].join(' ');
   document.getElementById('deckDualPlace').innerHTML =
-    `<strong>${escapeHtml(currEv.ancientPlace)}</strong>　今日参访 · ${escapeHtml(modernName)}`;
-  if (currCh.custom) document.getElementById('deckDualPlace').textContent = modernName;
+    `<strong>${escapeHtml(currEv.ancientPlace)}</strong>　今日参访 · <a target="_blank" rel="noreferrer" href="${escapeHtml(marker(currEv))}">${escapeHtml(modernName)}</a>`;
+  if (currCh.custom) document.getElementById('deckDualPlace').replaceChildren(document.querySelector('#deckDualPlace a'));
   const note = document.getElementById('anchorNote');
   note.hidden = !currEv.anchorNote;
   note.textContent = currEv.anchorNote || '';
@@ -683,6 +688,7 @@ function renderHoloDeck() {
     gauge.innerHTML = `<details>
       <summary>从${escapeHtml(leg.fromAncientPlace)}至此 <b>古行约 ${leg.estimatedAncientDays} 日</b> <b>驾车 ${driving}</b></summary>
       <p>参访点直线相距 ${leg.straightKm} 公里。古行按距离 × ${factor}、每日 ${currCh.ancientSpeedKmPerDay} 公里估算，最低按半日计。实际古道和用时待考。${leg.modernDrivingKm ? `高德驾车路线快照为 ${leg.modernDrivingKm} 公里。` : ''}</p>
+      <a href="${escapeHtml(route(currEv, currCh.events[eventIdx - 1]))}" target="_blank" rel="noreferrer">用高德查看两站驾车路线 →</a>
     </details>`;
   }
 
@@ -784,46 +790,30 @@ function renderNearby() {
     ? anchors
         .map(
           (p) =>
-            `<div class="poi-item">` +
+            `<a class="poi-item" href="${escapeHtml(p.coordinates ? marker(p) : around(currEv.coordinates, p.name))}" target="_blank" rel="noreferrer">` +
             `<span>${escapeHtml(p.name)} <small style="color:var(--ink-dim)">(${escapeHtml(p.category)})</small></span>` +
             `<span class="mono" style="color:var(--gold)">${p.distanceMeters == null ? '距离未记录' : p.distanceMeters + 'm'}${p.rating ? ` · ★${p.rating}` : ''}</span>` +
-            `</div>`
+            `</a>`
         )
         .join('')
     : `<div class="poi-item"><span>本次检索未返回可展示的周边场所。</span></div>`;
 
 }
 
-function renderDeparture() {
-  const currCh = ch();
-  const currEv = ev();
-  const poi = currEv.resolvedPoi || {};
-  const pMap = currCh.personalStudyMap;
-  const qrCard = document.getElementById('departQrCard');
-  qrCard.textContent = '本卷整卷路线暂未生成，可使用下方单站导航。';
-  if (pMap?.schemaUri) {
-    qrCard.innerHTML =
-      `<div class="qr-holo-box"><img loading="lazy" src="${escapeHtml(pMap.qrCodeImageUrl)}" alt="${escapeHtml(currCh.shortTitle)}高德专属研学路线二维码" width="116" height="116"></div>` +
-      `<div>` +
-      `<p class="deck-prose deck-prose--muted" style="font-size:13.5px;margin-bottom:12px">用手机高德地图扫码，查看本卷 ${pMap.pointCount} 个参访点。</p>` +
-      `<a class="cta-gold" href="${escapeHtml(pMap.schemaUri)}">打开全卷路线 →</a>` +
-      `</div>`;
+let travel;
+async function renderDeparture() {
+  if (travel) return travel.renderDeparture(ch(), ev());
+  const station = ev();
+  const actions = document.getElementById('dispatchActionGrid');
+  actions.textContent = '正在加载出行方式…';
+  try {
+    travel = await import('./travel.js');
+    if (ev() !== station || document.getElementById('hpanel-depart').hidden) return;
+    travel.renderDeparture(ch(), station);
+    positionDeck();
+  } catch {
+    if (ev() === station) actions.innerHTML = `<a href="${escapeHtml(route(station))}" target="_blank" rel="noreferrer">高德导航 →</a>`;
   }
-
-  const [lng, lat] = currEv.coordinates;
-  document.getElementById('visitPlace').textContent = poi.name;
-  document.getElementById('visitAddress').textContent =
-    [...new Set([poi.province, poi.city, poi.district, poi.address].filter(Boolean))].join(' ') ||
-    [lng, lat].join(', ');
-  const encName = encodeURIComponent(poi.name || currEv.ancientPlace);
-  const naviUri = `amapuri://navi?sourceApplication=geo_history_ai&lon=${lng}&lat=${lat}&poiname=${encName}&dev=0&style=2`;
-  const taxiUri = `amapuri://drive/takeTaxi?sourceApplication=geo_history_ai&dlon=${lng}&dlat=${lat}&dname=${encName}`;
-  const webUri = `https://uri.amap.com/marker?position=${lng},${lat}&name=${encName}&src=geo-history-ai&coordinate=gaode&callnative=1`;
-
-  document.getElementById('dispatchActionGrid').innerHTML =
-    `<a class="dispatch-tile" href="${escapeHtml(naviUri)}"><span>高德导航</span><span class="mono" style="color:var(--gold)">→</span></a>` +
-    `<a class="dispatch-tile" href="${escapeHtml(taxiUri)}"><span>高德打车</span><span class="mono" style="color:var(--jade)">→</span></a>` +
-    `<a class="dispatch-tile dispatch-tile--wide" href="${escapeHtml(webUri)}" target="_blank" rel="noreferrer"><span>在高德网页端打开「${escapeHtml(poi.name || currEv.ancientPlace)}」的位置</span><span class="mono">→</span></a>`;
 }
 
 // Tabs, Astrolabe Ring Playback & Station Navigation
@@ -1126,6 +1116,7 @@ async function boot() {
   else if (chapter >= 0) {
     openBook(chapter, APP_DATA.chapters[chapter].events.findIndex(e => e.id === id));
     if (params.get('view') === 'flow') selectHoloTab(document.getElementById('htab-radar'));
+    if (params.get('view') === 'depart') selectHoloTab(document.getElementById('htab-depart'));
   }
   htmlEl.dataset.ready = '1';
 }
