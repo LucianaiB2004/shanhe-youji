@@ -52,8 +52,16 @@ function generateBatchQianyuPrompt(chapterObj) {
   ].join('\n');
 }
 
+function volumeSlots() {
+  const slots = { ...getSlots() };
+  for (const { id, referenceId } of chapter.events) {
+    if (referenceId && !slots[id]) slots[id] = slots[referenceId];
+  }
+  return slots;
+}
+
 function fillVolume() {
-  const slots = getSlots();
+  const slots = volumeSlots();
   const data = {};
   for (const { id } of chapter.events) {
     if (!slots[id]) continue;
@@ -188,7 +196,7 @@ document.getElementById('injectQianyuBtn').addEventListener('click', () => {
         throw new Error(`${id} 的步行评分须为 0 到 100 的数值`);
       }
     }
-    const previous = canCompare() ? getSlots() : null;
+    const previous = canCompare() ? volumeSlots() : null;
     const fields = [...labels, 'walk15MinScore'];
     const changes = previous && pairs.map(([id, value]) => ({
       id, fields: fields.filter(key => (previous[id]?.[key] ?? null) !== (value[key] ?? null)),

@@ -22,7 +22,7 @@ body:has(#studio[open]) { overflow:hidden; }
 }
 #studio a { text-decoration:none; border:none; background:none; padding-inline:2px; }
 #studio button:hover, #studio a:hover {color:var(--gold); text-decoration:underline;}
-#studio [aria-pressed=true], #studio #copySkill {color:white; background:var(--jade);}
+#studio button[aria-pressed=true], #studio #copySkill {color:white; background:var(--jade);}
 #studio #readStory {color:white; background:var(--gold); margin-left:auto;}
 .studio-modes {margin-top:30px;}
 .studio-edit {
@@ -51,3 +51,34 @@ body:has(#studio[open]) { overflow:hidden; }
   #studio header img {display:none;}
   #studio h1 {font-size:33px;}
 }
+#studio .case-start {margin:20px 0; padding:12px 0; border-block:1px solid #28584c52;}
+#studio .case-start b {font:700 17px var(--serif); color:var(--jade);}
+#studio #caseButtons {margin:10px 0; flex-wrap:wrap;}
+#studio #caseButtons button {background:#fff9e9; color:var(--gold); border-color:currentColor;}
+#studio .editor-mode {gap:0;}
+#studio .editor-mode button {flex:1; border-radius:0;}
+#studio #stopEditor {height:clamp(300px,42dvh,620px); overflow:auto; padding-right:6px;}
+#studio #stopEditor, #studio .author-quiz {display:grid; grid-template-columns:100%; gap:10px;}
+#studio #stopEditor details {margin:0; font-size:14px;}
+#studio #stopEditor summary {cursor:pointer; font-weight:600; padding:5px 0;}
+#studio #stopEditor label {display:grid; min-width:0; gap:3px; color:var(--ink-soft); font-size:13px;}
+#studio #stopEditor input, #studio #stopEditor textarea {
+  width:100%; min-width:0; padding:7px; font:15px/1.5 var(--sans); background:#f6f4e9; color:var(--jade);
+  border:1px solid var(--rule); border-radius:4px;
+}
+#studio #stopEditor textarea {height:86px;}
+#studio :is(.author-names,.author-pos,.author-place) {display:grid; gap:8px; grid-template-columns:minmax(0,1fr) minmax(0,2fr); align-items:end;}
+#studio .author-pos {grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;}
+#studio .author-place {grid-template-columns:1fr 1fr 2fr;}
+#studio .author-nav {position:sticky; top:0; background:#fffdf6; padding:5px 0; gap:5px;}
+#studio button:disabled {opacity:.5; cursor:default;}
+@media(max-width:550px) {
+  #studio .author-place {grid-template-columns:1fr 1fr;}
+  #studio .author-place label:last-child {grid-column:1 / -1;}
+  #studio #stopEditor {height:auto; overflow:visible; padding:0;}
+  #studio #stopEditor input, #studio #stopEditor textarea {font-size:16px;}
+}
+#studio #stopEditor input[type=number] {appearance:textfield;}
+#studio #stopEditor input::-webkit-inner-spin-button {appearance:none;}
+#studio #stopEditor label:focus-within {scroll-margin-top:56px;}
+#studio #stopEditor :is(input,textarea) {scroll-margin-top:60px;}

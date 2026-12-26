@@ -1,3 +1,4 @@
+import { copyChapter, editStops } from './stop-editor.js';
 import { loadStyle, downloadJson, decodeJson } from './editor.js';
 import { parseStory } from './creator.js';
 
@@ -13,6 +14,11 @@ studio.innerHTML = `
       <small>人物行迹图　/　创作指南</small>
       <h1 id="studio-title">写下你的山河</h1>
       <p>一位诗人，一段家史，或你走过的城市。<br>从两个地点开始，把故事串成一卷地图。</p>
+      <div class="case-start">
+        <b>选一卷，照着改</b>
+        <div class="studio-actions" id="caseButtons"></div>
+        <small>从原卷复制故事和题目，换个人物，逐站改写。原卷保持不变。</small>
+      </div>
       <div class="studio-modes" role="group" aria-label="选择创作方式">
         <button aria-pressed="true">历史人物</button><button aria-pressed="false">我的足迹</button>
       </div>
@@ -33,6 +39,11 @@ studio.innerHTML = `
         <input type="file" accept=".json,.txt" hidden id="storyFile">
         <button id="loadStory">选择文件</button><button id="formatStory">格式化</button>
       </div>
+      <div class="studio-actions editor-mode">
+        <button id="formMode" aria-pressed="false">逐站填写</button>
+        <button id="jsonMode" aria-pressed="true">JSON 源码</button>
+      </div>
+      <div id="stopEditor" hidden></div>
       <textarea id="draft" aria-label="人物卷 JSON" spellcheck="false" autocomplete="off" placeholder="粘贴人物卷 JSON"></textarea>
       <div role="status" id="studioResult"></div>
       <div class="studio-actions">
@@ -51,6 +62,7 @@ const library = ui('storyLibrary');
 const file = ui('storyFile');
 const modes = [...studio.querySelectorAll('.studio-modes button')];
 const prefix = 'gh-story-v1:';
+let published = [], formDraft, model;
 let read, sample = '', dirty = false;
 
 function message(text, invalid = false) {
@@ -64,9 +76,11 @@ function setMode(i) {
     : '依据可核验文献梳理人物足迹，逐站在 source 中注明出处，标明存疑之处。';
   ui('studio-hint').textContent = i ? '从一段回忆出发，选取求学、迁居或旅行途中的公共地标。'
     : '把人物名和参考材料交给 AI，生成按年份排列、有文献出处的行迹。';
+  const example = !i && model ? JSON.stringify(model, null, 2) : sample;
+  if (!i && model) ui('studio-hint').textContent = '创作指令已附' + model.name + '卷前两站。让 AI 参照写法，为新人物重查史料与坐标。';
   ui('skillText').value = '请使用 story-atlas 为《山河有迹》创作人物卷。' + brief +
     '缺材料先提问。选 2 至 16 站，year 为非零整数，公元前用负数。坐标必须核实为中国境内高德 GCJ-02 [经度,纬度]，地点或坐标存疑先请我确认。' +
-    '只返回与以下例子同结构的 JSON，不沿用示例 id 和内容，不添加多余字段。\n' + sample;
+    '每站可补充 inquiry 古今探究问题和 quiz 随堂题，含 question、options 三个选项、answerIndex 正确项序号（从 0 开始）、explanation 解析。只返回与以下例子同结构的 JSON，不沿用示例 id 和内容，不添加多余字段。\n' + example;
 }
 modes.forEach((button, i) => button.onclick = () => setMode(i));
 setMode(0);
@@ -83,11 +97,12 @@ ui('copySkill').onclick = async () => {
   }
 };
 function refreshLibrary(key = '') {
-  library.replaceChildren(new Option('小禾 · 虚构示例', ''));
+  library.replaceChildren(new Option('小禾 · 虚构示例', ''), new Option('新卷草稿', 'draft'));
+  library.options[1].disabled = true;
   try {
     for (const name of Object.keys(localStorage).filter(k => k.startsWith(prefix))) {
       try {
-        library.add(new Option(parseStory(localStorage.getItem(name)).shortTitle, name));
+        library.add(new Option(parseStory(localStorage.getItem(name), published).shortTitle, name));
       } catch { /* Keep other saved stories readable. */ }
     }
   } catch { /* Export and preview also work without storage. */ }
@@ -95,7 +110,7 @@ function refreshLibrary(key = '') {
 }
 function validate(action) {
   try {
-    const chapter = parseStory(draft.value);
+    const chapter = parseStory(draft.value, published);
     const data = decodeJson(draft.value);
     message(chapter.shortTitle + ' · ' + chapter.events.length + ' 站 · ' + chapter.eraSpan);
     action?.(chapter, data);
@@ -103,10 +118,35 @@ function validate(action) {
     message(error.message, true);
   }
 }
+function showForm(show) {
+  draft.hidden = show;
+  ui('stopEditor').hidden = !show;
+  ui('formMode').setAttribute('aria-pressed', String(show));
+  ui('jsonMode').setAttribute('aria-pressed', String(!show));
+  ui('formatStory').hidden = show;
+}
+ui('jsonMode').onclick = () => showForm(false);
+function openForm(data) {
+  formDraft = data;
+  editStops(ui('stopEditor'), data, edited => {
+    draft.value = JSON.stringify(edited, null, 2);
+    dirty = true;
+    library.value = activeKey = 'draft';
+    validate();
+  });
+  showForm(true);
+}
+ui('formMode').onclick = () => {
+  if (formDraft && JSON.stringify(formDraft, null, 2) === draft.value) showForm(true);
+  else validate((_, data) => openForm(data));
+};
 function replaceDraft(text, changed = false) {
+  formDraft = null;
+  showForm(false);
   draft.value = text;
   draft.scrollTop = 0;
   dirty = changed;
+  if (changed) library.value = activeKey = 'draft';
   validate((_, data) => { draft.value = JSON.stringify(data, null, 2); });
 }
 
@@ -121,6 +161,7 @@ library.onchange = () => {
 };
 draft.oninput = e => {
   dirty = true;
+  library.value = activeKey = 'draft';
   if (e.inputType === 'insertFromPaste') replaceDraft(draft.value, true);
   else message('修改尚未保存');
 };
@@ -154,7 +195,22 @@ studio.onclose = () => {
   if (new URLSearchParams(location.search).get('view') === 'skill') history.replaceState(null, '', location.pathname);
 };
 
-export function openStudio(onRead) {
+export function openStudio(onRead, chapters = []) {
+  published = chapters.filter(c => !c.custom);
+  ui('caseButtons').replaceChildren(...published.map(chapter => {
+    const button = document.createElement('button');
+    button.textContent = chapter.shortTitle + ' · ' + chapter.events.length + ' 站';
+    button.onclick = () => {
+      if (!canReplace()) return;
+      const copy = copyChapter(chapter);
+      model = { ...copy, events: copy.events.slice(0, 2) };
+      setMode(0);
+      replaceDraft(JSON.stringify(copy), true);
+      ui('formMode').click();
+      studio.querySelector('.studio-edit').scrollIntoView({ block: 'nearest' });
+    };
+    return button;
+  }));
   read = onRead;
   refreshLibrary(activeKey);
   studio.showModal();

@@ -20,7 +20,9 @@ test('创作模板可直接阅读，原文、地点和阶段完整，未提供�
   for (const [i, item] of chapter.events.entries()) {
     const src = draft.events[i];
     assert.equal(item.custom, true);
-    assert.equal(item.id, chapter.id + '.' + src.id);
+    assert.ok(item.id.startsWith(chapter.id + '.' + src.id + '.auto-'));
+    assert.equal(item.id, parseStory(template).events[i].id);
+    assert.ok(!item.id.includes(String(src.coordinates[0])));
     assert.equal(item.geoThesis, src.story);
     assert.equal(item.historicalRecord, src.source);
     assert.equal(item.phase, src.phase);
@@ -29,7 +31,8 @@ test('创作模板可直接阅读，原文、地点和阶段完整，未提供�
     assert.equal(item.spatialInsight.poiCounts, null);
     assert.equal(item.spatialInsight.qianyuMetrics, null);
     assert.equal(item.legFromPrev, null);
-    assert.equal(item.quiz, null);
+    assert.deepEqual(item.quiz, src.quiz ?? null);
+    assert.equal(item.inquiry, src.inquiry);
     assert.equal(item.liveWeather, null);
     assert.equal(item.mediaUrl, null);
   }
@@ -100,4 +103,28 @@ test('网页下载版与项目 Skill 一致，技能内示例也可直接导入'
   const examples = Array.from(skill.matchAll(/\x60{3}json\n([\s\S]+?)\n\x60{3}/g));
   assert.ok(examples.length);
   for (const [, json] of examples) assert.ok(parseStory(json).events.length >= 2);
+});
+
+test('换址隔离自建卷报告，坐标完全相同时才提供随书周边', () => {
+  const draft = JSON.parse(template);
+  const chapters = JSON.parse(read('public/data/chapters.json')).chapters;
+  const preview = () => parseStory(JSON.stringify(draft), chapters).events;
+  const [first] = preview();
+  assert.equal(first.referenceId, 'baidi-223');
+  assert.ok(first.spatialInsight.topNearbyPois.length > 0);
+  draft.events[0].coordinates = draft.events[1].coordinates;
+  assert.throws(preview, /坐标对应/);
+  draft.events[0].coordinates = [109.57, 31.04];
+  assert.notEqual(preview()[0].id, first.id);
+  assert.equal(preview()[0].spatialInsight.poiCounts, null);
+  assert.equal(preview()[0].referenceId, undefined);
+});
+
+test('创作卷题目须有三个不同选项、合法序号和纯文本解析', () => {
+  const draft = JSON.parse(template);
+  for (const patch of [{ answerIndex: 3 }, { answerIndex: '1' }, { options: ['甲', '乙'] },
+    { options: ['甲', ' 甲', '丙'] }, { question: '' }, { explanation: '<img>' }, { solved: true }]) {
+    draft.events[0].quiz = { ...draft.events[1].quiz, ...patch };
+    assert.throws(() => parse(draft), /第 1 站/);
+  }
 });
