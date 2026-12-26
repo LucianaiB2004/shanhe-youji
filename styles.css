@@ -753,8 +753,9 @@ body:has(#gallery[open]) { overflow: hidden; }
 .glider-tab { gap:0; }
 .glider-tab .route-portrait { margin-right:8px; }
 .glider-tab-skill { white-space:nowrap; }
-.custom :is(#medalOrb,#deckMediaBox,.view-art,.challenge-card,[aria-labelledby="sec-wia-qr"],
-  [aria-labelledby="sec-pentagon"],[aria-labelledby="sec-top-pois"]) { display:none; }
+.custom :is(#deckMediaBox,.view-art,[aria-labelledby="sec-wia-qr"]),
+.no-quiz :is(#medalOrb,.challenge-card),
+.no-pois :is([aria-labelledby="sec-pentagon"],[aria-labelledby="sec-top-pois"]) { display:none; }
 .custom .holo-deck__scroll { overflow-wrap:anywhere; }
 .custom #deckGeoThesis { white-space:pre-wrap; }
 @media(max-width:660px) {

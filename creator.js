@@ -1,7 +1,7 @@
 // Convert only the documented author fields. Never accept a reader chapter
 // verbatim: image URLs, links, measured data and quiz state are app-owned.
 const chapterKeys = ['name', 'title', 'id', 'intro', 'events'];
-const eventKeys = ['id', 'year', 'place', 'coordinates', 'story', 'city', 'phase', 'title', 'source'];
+const eventKeys = ['id', 'year', 'place', 'coordinates', 'story', 'city', 'phase', 'title', 'source', 'inquiry', 'quiz'];
 
 function checkFields(value, keys, where) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -50,7 +50,23 @@ function checkPoint(point, where) {
   }
 }
 
-export function parseStory(input) {
+function readQuiz(quiz, where) {
+  if (quiz === undefined) return null;
+  checkFields(quiz, ['question', 'options', 'answerIndex', 'explanation'], where + 'quiz');
+  if (!Array.isArray(quiz.options) || quiz.options.length !== 3 ||
+      ![0, 1, 2].includes(quiz.answerIndex)) {
+    throw new Error(where + 'quiz 需提供三个选项，answerIndex 依次为 0、1 或 2');
+  }
+  const options = quiz.options.map(opt => text(opt, where + '选项', 120));
+  if (new Set(options).size !== 3) throw new Error(where + '选项重复');
+  return {
+    question: text(quiz.question, where + '题目', 200),
+    options, answerIndex: quiz.answerIndex,
+    explanation: text(quiz.explanation, where + '解析', 500),
+  };
+}
+
+export function parseStory(input, published = []) {
   if (typeof input !== 'string' || !input.trim()) throw new Error('请粘贴人物卷 JSON');
   if (input.length > 256000) throw new Error('人物卷过长，请精简后导入');
   const json = input.trim().replace(/^\x60{3}(?:json)?\s*([\s\S]*?)\s*\x60{3}$/i, '$1');
@@ -71,6 +87,7 @@ export function parseStory(input) {
     throw new Error('events 需要包含 2 至 16 站');
   }
 
+  const references = published.flatMap(c => c.events);
   const ids = new Set();
   const events = draft.events.map((entry, i) => {
     const where = '第 ' + (i + 1) + ' 站的 ';
@@ -88,19 +105,27 @@ export function parseStory(input) {
     const stationId = id + '.' + keyFor(entry.id, [year, place, coordinates], where);
     if (ids.has(stationId)) throw new Error(where + 'id 重复，请为同年同地点的不同事件分别指定 id');
     ids.add(stationId);
+    // Only packaged coordinates can supply measured data. Never use a name alone.
+    const match = references.find(item => item.coordinates.every((x, j) => x === coordinates[j]));
+    if (match && references.some(item => item !== match &&
+        [item.ancientPlace, item.mapLabel, item.resolvedPoi.name, item.resolvedPoi.name.replace(/历史文化旅游区$/, '')].includes(place))) {
+      throw new Error(where + '坐标对应' + match.resolvedPoi.name + '，请核对地点和经纬度');
+    }
     return {
-      custom: true, id: stationId, phase, coordinates,
+      custom: true, id: stationId + '.' + keyFor(undefined, coordinates, where), phase, coordinates,
+      referenceId: match?.id,
+      inquiry: text(entry.inquiry, where + '古今探究', 300, ''),
       // The timeline subtracts consecutive years. There is no year zero in the input.
       year: year < 0 ? year + 1 : year,
       yearLabel: year < 0 ? '公元前 ' + -year + ' 年' : year + ' 年',
       timelineLabel: year < 0 ? '前' + -year : String(year),
-      ancientPlace: place, mapLabel: place, resolvedPoi: { name: place, city },
+      ancientPlace: place, mapLabel: place, resolvedPoi: match?.resolvedPoi ?? { name: place, city },
       title: text(entry.title, where + 'title', 72, place),
       geoThesis: text(entry.story, where + 'story', 5000),
       historicalRecord: text(entry.source, where + 'source', 500, ''),
-      confidence: 'custom', sources: [], quiz: null, mediaUrl: null,
+      confidence: 'custom', sources: [], quiz: readQuiz(entry.quiz, where), mediaUrl: null,
       liveWeather: null, legFromPrev: null,
-      spatialInsight: { poiCounts: null, topNearbyPois: [], qianyuMetrics: null, qianyuEnriched: false },
+      spatialInsight: match?.spatialInsight ?? { poiCounts: null, topNearbyPois: [], qianyuMetrics: null, qianyuEnriched: false },
     };
   });
 

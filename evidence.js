@@ -39,7 +39,7 @@ function breakdown(parent, label, values, format) {
 function ageMatrix(box, rows, current, onStation, evidence, profile) {
   const comparable = [];
   for (const row of rows) {
-    const other = evidence[row.event.id]?.profile;
+    const other = evidence[row.event.referenceId || row.event.id]?.profile;
     if (other?.start !== profile.start || other.end !== profile.end) continue;
     const values = Object.values(ageBands).map(([a, b]) => other.age[a] + other.age[b]);
     if (values.every(Number.isFinite)) comparable.push({ row, values });
@@ -131,7 +131,7 @@ function facilities(parent, poi) {
 }
 
 export function renderEvidence(box, rows, current, onStation, evidence) {
-  const record = evidence?.[current.event.id];
+  const record = evidence?.[current.event.referenceId || current.event.id];
   if (!record?.profile) return;
   const section = node('div', 'qianyu-evidence');
   ageMatrix(section, rows, current, onStation, evidence, record.profile);

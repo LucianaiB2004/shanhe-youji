@@ -261,7 +261,7 @@ let referenceIndex = -1;
 
 function renderComparison() {
   const current = ev();
-  const others = ch().events.filter((item) => item !== current);
+  const others = ch().events.filter((item) => item !== current && item.spatialInsight.poiCounts);
   const reference = others.find((item) => item.id === comparisonId)
     || others.find((item) => item.id === ch().compareWith)
     || others[0];
@@ -353,7 +353,7 @@ async function showStudio() {
   stopDroneOrbit();
   try {
     const { openStudio } = await import('./studio.js');
-    openStudio(chapter => openBook(published.length, 0, chapter));
+    openStudio(chapter => openBook(published.length, 0, chapter), published);
   } catch {
     window.alert('创作页暂时无法加载，请刷新重试。');
   }
@@ -714,6 +714,7 @@ function renderHoloDeck() {
   optsBox.innerHTML = '';
   expBox.hidden = true;
 
+  reader.classList.toggle('no-quiz', !currEv.quiz);
   if (currEv.quiz) {
     const solved = solvedChallenges.has(currEv.id);
     document.getElementById('challengeQuestion').textContent = currEv.quiz.question;
@@ -774,8 +775,12 @@ function renderActiveSupplement() {
 }
 
 function renderNearby() {
-  if (ch().custom) return;
   const currEv = ev();
+  if (reader.classList.toggle('no-pois', !currEv.spatialInsight.poiCounts)) {
+    referenceIndex = -1;
+    sync3DSceneHighlight(false);
+    return;
+  }
   renderComparison();
   const sp = currEv.spatialInsight || {};
   document.getElementById('diningMetricNote').textContent = [

@@ -9,21 +9,8 @@ const evidence = Promise.all([
   fetch('./data/qianyu-evidence.json').then(r => r.ok ? r.json() : null),
 ]).catch(() => null);
 
-const fieldQuestions = {
-  'zhuo-161': '三义宫的名字让你想起刘备的哪段故事？翻翻本站史料，哪些事有记载，哪些来自后人的讲述？',
-  'xuzhou-194': '徐州博物馆周围有多少人经过？假如想知道其中有多少人知道刘备曾到过徐州，你会怎么问？',
-  'xuchang-198': '读的是刘备，地图上却标着曹丞相府。只看今天景点的名字，会漏掉谁的故事？',
-  'xinye-201': '同样讲刘备和诸葛亮，把古隆中和成都武侯祠附近的街道放大看看。哪一处更容易把过路人也算进去？',
-  'changban-208': '走过长坂路的人，有多少是为刘备而来？看一看公园旁的店铺和车站，给傍晚的高峰找两种解释。',
-  'gongan-209': '刘备驻扎的公安与今天参访的荆州古城隔着长江。这里的客流能替对岸作证吗？',
-  'chengdu-214': '有人去武侯祠看刘备的故事，有人去旁边的锦里吃饭。只看这一公里的人次，分得出他们吗？',
-  'baidi-223': '地图把参访点定在景区停车场。想知道有多少人专程来寻访刘备托孤的地方，还需要问谁？',
-  'sushi-hangzhou-1071': '有人来西湖散步，有人来找苏轼。假如只能给路人提一个问题，你怎么知道他们是否了解苏堤的来历？',
-  'sushi-mizhou-1075': '超然台藏在今天的街道里。你能在附近找到几个跟苏轼有关的名字？换到黄州再找一次。',
-  'sushi-huangzhou-1082': '东坡赤壁和苏堤到了周末，客流变化一样吗？看看江边的商铺，想想除了读苏轼的词，人们还会来做什么。',
-  'sushi-huizhou-1094': '惠州和杭州都有西湖。比过客流，再各找一处纪念苏轼的地方。两座城记住的是同一段往事吗？',
-  'sushi-danzhou-1097': '假如今天只有一个班来东坡书院，孩子们回去后又把苏轼的故事讲给家人听，这份影响会算在客流里吗？',
-};
+import { fieldQuestions } from './questions.js';
+import { compareSites, dateConflict } from './site-study.js';
 
 // Nonlinear color steps keep the smaller stations visible on a shared axis.
 function color(ratio) {
@@ -128,7 +115,12 @@ function showChart(box, rows, current, onStation, onFlow) {
       element('span', peak == null ? '—' : peak + ' 时'));
     chart.append(btn);
   }
+  const study = element('div');
+  chart.append(study);
   box.append(chart);
+  evidence.then(result => {
+    if (study.isConnected) compareSites(study, matches, current, day, days[day], result?.[1], onStation);
+  });
 }
 
 function showReport(box, slot) {
@@ -147,7 +139,7 @@ function showReport(box, slot) {
 
 export function renderFlow(chapter, index, local, reports, onStation, onImport, onFlow) {
   const rows = chapter.events.map((event, index) => {
-    const slot = local[event.id] || reports?.[event.id] || event.spatialInsight.qianyuMetrics;
+    const slot = local[event.id] || reports?.[event.referenceId || event.id] || event.spatialInsight.qianyuMetrics;
     return { event, slot, index, metrics: summarize(slot) };
   });
   preferredDay = preferences.get(rows[0].event.id) || 'work';
@@ -165,7 +157,7 @@ export function renderFlow(chapter, index, local, reports, onStation, onImport, 
   else facilities.after(section);
   content.replaceChildren();
   const extra = element('div');
-  if (!chapter.custom) evidence.then(result => {
+  if (!chapter.custom || event.referenceId) evidence.then(result => {
     if (extra.isConnected && result?.[1]) result[0].renderEvidence(extra, rows, current, onStation, result[1]);
   });
   if (!slot) {
@@ -177,6 +169,7 @@ export function renderFlow(chapter, index, local, reports, onStation, onImport, 
     const open = button('导入千舆数据 →', onImport, 'compare-toggle');
     open.id = 'inlineOpenQianyuBtn';
     content.append(open, extra);
+    if (event.inquiry) content.append(element('aside', '本站探究 · ' + event.inquiry, 'flow-inquiry'));
     return;
   }
   const example = demo(slot);
@@ -205,6 +198,7 @@ export function renderFlow(chapter, index, local, reports, onStation, onImport, 
     stats.append(item);
   }
   if (stats.children.length) content.append(stats);
+  if (dateConflict(slot)) content.append(element('p', '原报告把 12 月 20、21 日列为周末，实际为周日、周一。分组待核，建议比较工作日。', 'scope-warning'));
   const caption = [m.start && m.start + ' 至 ' + m.end, m.devices && '去重设备约 ' + m.devices + ' 万台'].filter(Boolean);
   if (caption.length) content.append(element('p', caption.join(' · '), 'method-note'));
   if (Object.keys(days).some(k => m[k] != null)) {
@@ -220,10 +214,10 @@ export function renderFlow(chapter, index, local, reports, onStation, onImport, 
     content.append(element('p', '未识别到日均客流或高峰时刻，已展开原文。', 'method-note'));
     source.querySelector('details').open = true;
   }
-  if (!chapter.custom) {
+  if (!chapter.custom || event.inquiry) {
     const inquiry = element('aside', null, 'flow-inquiry');
-    inquiry.append(element('strong', '古今对读 · 人多，影响就更大吗？'),
-      element('p', fieldQuestions[event.id] ?? '除了客流，你还能从哪些地名、建筑或课文里找到' + chapter.protagonist.name + '留下的痕迹？'));
+    inquiry.append(element('strong', event.inquiry ? '本站探究' : '古今对读 · 人多，影响就更大吗？'),
+      element('p', event.inquiry ?? fieldQuestions[event.id] ?? '除了客流，你还能从哪些地名、建筑或课文里找到' + chapter.protagonist.name + '留下的痕迹？'));
     content.append(inquiry);
   }
   content.append(extra, source);
