@@ -7,17 +7,17 @@ const studio = document.createElement('dialog');
 studio.id = 'studio';
 studio.setAttribute('aria-labelledby', 'studio-title');
 studio.innerHTML = `
-  <header><strong><img width="35" height="35" src="./assets/brand/seal-96.webp" alt="">知史识地　/　创作 · Skill</strong>
+  <header><strong tabindex="-1" autofocus><img width="35" height="35" src="./assets/brand/seal-96.webp" alt="">知史识地　/　创作 · Skill</strong>
     <button id="leaveStudio">返回图册　×</button></header>
   <main>
     <section class="studio-intro">
-      <small>人物行迹图　/　创作指南</small>
+
       <h1 id="studio-title">写下你的山河</h1>
-      <p>一位诗人，一段家史，或你走过的城市。<br>从两个地点开始，把故事串成一卷地图。</p>
+      <p>选两个到过的地方，写下在那里发生的事。</p>
       <div class="case-start">
         <b>选一卷，照着改</b>
         <div class="studio-actions" id="caseButtons"></div>
-        <small>从原卷复制故事和题目，换个人物，逐站改写。原卷保持不变。</small>
+        <small>改写会新建一份副本，保留原卷。</small>
       </div>
       <div class="studio-modes" role="group" aria-label="选择创作方式">
         <button aria-pressed="true">历史人物</button><button aria-pressed="false">我的足迹</button>
@@ -33,11 +33,10 @@ studio.innerHTML = `
       </details>
     </section>
     <section class="studio-edit">
-      <div class="studio-line"><h2>人物卷编辑器</h2><a href="./data/story-template.json" download="story-template.json">下载模板 ↓</a></div>
-      <div class="studio-line">
+      <div class="studio-line"><h2>人物卷</h2>
         <select aria-label="打开本机作品或示例" id="storyLibrary"></select>
         <input type="file" accept=".json,.txt" hidden id="storyFile">
-        <button id="loadStory">选择文件</button><button id="formatStory">格式化</button>
+        <button id="loadStory">导入文件</button><a href="./data/story-template.json" download="story-template.json">下载模板 ↓</a><button id="formatStory">格式化</button>
       </div>
       <div class="studio-actions editor-mode">
         <button id="formMode" aria-pressed="false">逐站填写</button>
@@ -46,11 +45,11 @@ studio.innerHTML = `
       <div id="stopEditor" hidden></div>
       <textarea id="draft" aria-label="人物卷 JSON" spellcheck="false" autocomplete="off" placeholder="粘贴人物卷 JSON"></textarea>
       <div role="status" id="studioResult"></div>
-      <div class="studio-actions">
+      <div class="studio-actions studio-save">
         <button id="exportStory">导出 JSON</button><button id="saveStory">保存到本机</button>
-        <button id="readStory">在地图上预览 →</button>
+        <button id="readStory">地图预览 →</button>
       </div>
-      <small>预览会使用高德地图。请使用公共地标，避免填写住址。仅点击保存才会写入本机，换设备前请导出。</small>
+      <small>请用公共地标代替住址。保存仅限本机，换设备前请导出。</small>
     </section>
   </main>`;
 document.body.append(studio);
@@ -126,6 +125,11 @@ function showForm(show) {
   ui('formatStory').hidden = show;
 }
 ui('jsonMode').onclick = () => showForm(false);
+studio.addEventListener('toggle', e => {
+  if (e.target.tagName === 'DETAILS' && e.target.open) {
+    e.target.scrollIntoView({ block:'nearest' });
+  }
+}, true);
 function openForm(data) {
   formDraft = data;
   editStops(ui('stopEditor'), data, edited => {
@@ -158,6 +162,7 @@ library.onchange = () => {
   if (!canReplace()) { library.value = activeKey; return; }
   activeKey = library.value;
   replaceDraft(activeKey ? localStorage.getItem(activeKey) : sample);
+  ui('formMode').click();
 };
 draft.oninput = e => {
   dirty = true;
@@ -199,7 +204,12 @@ export function openStudio(onRead, chapters = []) {
   published = chapters.filter(c => !c.custom);
   ui('caseButtons').replaceChildren(...published.map(chapter => {
     const button = document.createElement('button');
-    button.textContent = chapter.shortTitle + ' · ' + chapter.events.length + ' 站';
+    const art = new Image();
+    art.src = chapter.events[0].mediaUrl;
+    art.alt = '';
+    const stops = document.createElement('span');
+    stops.textContent = chapter.events.length + ' 站　→';
+    button.append(art, chapter.shortTitle, stops);
     button.onclick = () => {
       if (!canReplace()) return;
       const copy = copyChapter(chapter);
@@ -207,7 +217,7 @@ export function openStudio(onRead, chapters = []) {
       setMode(0);
       replaceDraft(JSON.stringify(copy), true);
       ui('formMode').click();
-      studio.querySelector('.studio-edit').scrollIntoView({ block: 'nearest' });
+      studio.querySelector('.studio-edit').scrollIntoView({ block: 'start' });
     };
     return button;
   }));
@@ -219,5 +229,5 @@ export function openStudio(onRead, chapters = []) {
 fetch('./data/story-template.json').then(r => r.json()).then(data => {
   sample = JSON.stringify(data, null, 2);
   setMode(modes[1].ariaPressed === 'true' ? 1 : 0);
-  if (!draft.value && !dirty) replaceDraft(sample);
+  if (!draft.value && !dirty) { replaceDraft(sample); ui('formMode').click(); }
 }).catch(() => message('示例加载失败，可直接粘贴 JSON。', true));

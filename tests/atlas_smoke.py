@@ -707,7 +707,18 @@ def verify_studio(page):
     page.goto(URL + '?view=skill')
     find = page.locator
     expect(find('#studioResult')).to_contain_text('3 站')
+    expect(find('#stopEditor')).to_be_visible()
     template = json.loads(find('#draft').input_value())
+    page.set_viewport_size({'width': 1280, 'height': 720})
+    page.click('#stopEditor summary')
+    expect(find('#stopEditor details textarea')).to_be_in_viewport(ratio=0.99)
+    find('.stop-list button').nth(1).click()
+    expect(find('#stopEditor details')).to_have_attribute('open', '')
+    for i in [1, 2, 0]:
+        find('.stop-pages button').nth(i).click()
+        expect(find(f'#writing-{i}')).to_be_visible()
+        assert find('#stopEditor').evaluate('e=>e.scrollHeight <= e.clientHeight + 1')
+    find('.stop-list button').first.click()
     for width in (320, 390, 768, 1440):
         page.set_viewport_size({'width': width, 'height': 850})
         assert find('#studio').evaluate('e => e.scrollWidth <= e.clientWidth + 1')
@@ -729,6 +740,7 @@ def verify_studio(page):
     template['events'][0]['coordinates'] = [109.57, 31.04]
     template['name'] = '小舟'
     template.pop('id')
+    page.click('#jsonMode')
     find('#draft').fill(json.dumps(template, ensure_ascii=False))
     page.click('#saveStory')
     expect(find('#studioResult')).to_contain_text('已保存')

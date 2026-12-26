@@ -1,84 +1,141 @@
-body:has(#studio[open]) { overflow:hidden; }
+body:has(#studio[open]) { overflow:hidden }
 #studio {
-  max-width:none; max-height:none; width:100%; height:100dvh;
-  margin:0; border:none; border-radius:0; overflow:auto;
-  background:linear-gradient(108deg,#faf5e6 2%,#faf5e6e3 32%,#fcf4e544 81%),
-    url("./assets/media/overture-shanshui-1536.webp") center /cover fixed;
+  width:100%; height:100dvh; max-width:none; max-height:none; margin:0; border:0;
+  border-radius:0; overflow:auto; background:var(--leaf); scroll-padding-block:18px;
+  --edge:clamp(22px,4vw,78px);
 }
-#studio :is(header,header strong,.studio-actions,.studio-line,.studio-modes) {display:flex; align-items:center; gap:12px;}
-#studio header, .studio-line {justify-content:space-between;}
-#studio header { background:#fffdf4db; padding:15px 5vw; border-bottom:1px solid var(--rule); }
-#studio main { width:min(90%,1280px); min-height:calc(100dvh - 78px); margin:auto; padding:4vh 0; display:grid; grid-template-columns:4fr 5fr; gap:6vw; align-items:center; }
-#studio section { min-width:0; }
-#studio small {display:block; font-size:13px; color:var(--ink-soft); }
-.studio-intro small {letter-spacing:.2em; font-weight:bold;}
-#studio h1 { margin:14px 0; font:700 clamp(38px,5vw,76px)/1.32 var(--serif); color:var(--jade); }
-#studio p {font:500 clamp(16px,1.4vw,21px)/1.85 var(--serif); }
-#studio #studio-hint, #studio details p {font:15px/1.8 var(--sans); max-width:400px;}
-#studio details { margin-top:20px; color:var(--jade); }
-#studio button, #studio select, #studio a {
-  padding:8px 12px; font:600 14px/1.5 var(--sans); color:var(--jade); border:1px solid #28584c59;
-  background:#fffdf2db; border-radius:5px; white-space:nowrap;
+#studio :is(header,header strong,.studio-actions,.studio-line,.studio-modes,.stop-pages,.author-nav) {
+  display:flex; gap:18px; align-items:center; flex-wrap:wrap;
 }
-#studio a { text-decoration:none; border:none; background:none; padding-inline:2px; }
-#studio button:hover, #studio a:hover {color:var(--gold); text-decoration:underline;}
-#studio button[aria-pressed=true], #studio #copySkill {color:white; background:var(--jade);}
-#studio #readStory {color:white; background:var(--gold); margin-left:auto;}
-.studio-modes {margin-top:30px;}
-.studio-edit {
-  background:#fffdf6f7; padding:clamp(18px,2.4vw,36px); border:1px solid #a998755c;
-  box-shadow:0 12px 44px #32251018; border-radius:8px; display:grid; gap:14px; grid-template-columns:100%;
+#studio header { padding:13px var(--edge); justify-content:space-between; border-bottom:1px solid var(--rule) }
+#studio main { display:grid; grid-template-columns:minmax(325px,33%) 1fr; min-height:calc(100dvh - 66px) }
+#studio section { min-width:0 }
+#studio :is(button,a,select,summary) { color:var(--jade); font:500 14px/1.55 var(--sans); min-height:38px }
+#studio button:hover,#studio a:hover,#studio summary:hover { color:var(--gold) }
+#studio button:hover:enabled { transform:translateY(-1px) }
+#studio a { display:inline-flex; align-items:center; text-decoration:none }
+#studio a:hover { text-decoration:underline }
+#studio button:disabled { opacity:.42 }
+#studio small { font-size:13px; color:var(--ink-soft); display:block }
+#studio .studio-intro {
+  padding:clamp(32px,5vh,68px) clamp(24px,3.1vw,68px) 110px;
+  background:linear-gradient(#f5f0e3 45%,#f5f0e3f2 69%,#f5f0e364),url('./assets/media/overture-shanshui-960.webp') center bottom / auto 55% no-repeat;
+  border-right:1px solid var(--rule);
 }
-#studio h2 {font:650 24px var(--serif); margin:0;}
-#studio select {flex:1; min-width:0; text-overflow:ellipsis;}
-#studio textarea {display:block; width:100%; height:155px; background:#f6f4e9; border:1px solid var(--rule); padding:12px; border-radius:4px; font:14px/1.75 Consolas,monospace; color:#21483c; resize:vertical;}
-#studio #draft {height:clamp(250px,43dvh,540px);}
-#studioResult { font-size:14px; color:var(--jade); overflow-wrap:anywhere;}
-#studioResult.invalid {color:var(--gold);}
-@media(max-width:900px) {
-  #studio main {grid-template-columns:1fr; gap:24px; padding:24px 0;}
-  .studio-intro {background:#faf5e6be; padding:18px;}
-  #studio h1 {font-size:38px;}
-  #studio .studio-modes {margin-top:14px;}
-  #studio .studio-edit {padding:14px; gap:10px;}
-  #studio :is(header,header strong,.studio-actions,.studio-line,.studio-modes) {gap:6px; font-size:13px;}
-  #studio button, #studio select, #studio a {font-size:13px; padding:7px 5px;}
-  #studio h2 {font-size:19px;}
-  #studio .studio-actions {flex-wrap:wrap;}
+#studio h1 { font:600 clamp(32px,3vw,56px)/1.35 var(--serif); letter-spacing:.05em; color:var(--jade) }
+#studio p { margin:10px 0; color:var(--ink-soft); line-height:1.85; font-size:14px }
+#studio .case-start { padding:20px 0 24px; border-bottom:1px solid #a89f855e }
+#studio .case-start b { font:700 17px var(--serif) }
+#studio #caseButtons { display:grid; gap:10px; margin:15px 0 11px }
+#studio #caseButtons button {
+  display:grid; grid-template-columns:28% 1fr auto; align-items:center; gap:12px;
+  font:700 16px/1.4 var(--serif); text-align:left; background:#fffdf5; padding-right:12px;
 }
-@media(max-width:405px) {
-  #studio #readStory {width:100%;}
-  #studio header img {display:none;}
-  #studio h1 {font-size:33px;}
+#studio #caseButtons img { width:100%; height:64px; object-fit:cover }
+#studio #caseButtons span { font:13px var(--sans); color:var(--ink-soft) }
+#studio .studio-modes { margin-top:18px }
+#studio .studio-intro details { margin-top:14px }
+#studio summary { cursor:pointer; padding-block:7px }
+#studio .studio-edit { padding:clamp(24px,4vh,60px) var(--edge); width:min(100%,990px); margin:0 auto; align-self:start }
+#studio h2 { font:700 28px var(--serif); letter-spacing:.05em }
+#studio .studio-line { justify-content:space-between; margin-bottom:12px }
+#studio select { min-width:0; max-width:100%; flex:1; padding:7px; background:transparent; border:1px solid var(--rule); border-radius:3px }
+#studio .editor-mode { border-bottom:1px solid var(--rule); margin-bottom:18px; gap:26px }
+#studio [aria-pressed] { color:var(--ink-soft); border-bottom:2px solid transparent }
+#studio [aria-pressed=true] { color:var(--jade); font-weight:700; border-color:var(--gold) }
+#studio #stopEditor label { display:grid; min-width:0; gap:3px; color:var(--ink-dim); font-size:13px }
+#studio :is(input,textarea) {
+  width:100%; min-width:0; border:0; border-bottom:1px solid var(--rule); border-radius:0;
+  padding:6px 2px; color:var(--ink); background:transparent; font:16px/1.65 var(--sans);
 }
-#studio .case-start {margin:20px 0; padding:12px 0; border-block:1px solid #28584c52;}
-#studio .case-start b {font:700 17px var(--serif); color:var(--jade);}
-#studio #caseButtons {margin:10px 0; flex-wrap:wrap;}
-#studio #caseButtons button {background:#fff9e9; color:var(--gold); border-color:currentColor;}
-#studio .editor-mode {gap:0;}
-#studio .editor-mode button {flex:1; border-radius:0;}
-#studio #stopEditor {height:clamp(300px,42dvh,620px); overflow:auto; padding-right:6px;}
-#studio #stopEditor, #studio .author-quiz {display:grid; grid-template-columns:100%; gap:10px;}
-#studio #stopEditor details {margin:0; font-size:14px;}
-#studio #stopEditor summary {cursor:pointer; font-weight:600; padding:5px 0;}
-#studio #stopEditor label {display:grid; min-width:0; gap:3px; color:var(--ink-soft); font-size:13px;}
-#studio #stopEditor input, #studio #stopEditor textarea {
-  width:100%; min-width:0; padding:7px; font:15px/1.5 var(--sans); background:#f6f4e9; color:var(--jade);
-  border:1px solid var(--rule); border-radius:4px;
+#studio :is(input,textarea,select):focus { outline:none; border-color:var(--jade); background:#eff2e9; box-shadow:0 1px var(--jade) }
+#studio textarea { display:block; resize:vertical; min-height:92px; padding:10px; background:#f7f5ec; border:1px solid var(--rule) }
+#studio #draft,#studio #skillText { height:45dvh; font:14px/1.75 Consolas,monospace }
+#studio #skillText { height:180px }
+#studio :is(.author-names,.author-place,.author-pos) { display:grid; gap:14px 24px; grid-template-columns:1fr 2fr; align-items:end }
+#studio #stopEditor > .author-names input { font:700 22px/1.4 var(--serif) }
+#studio .author-place { grid-template-columns:1fr 1.4fr 2.4fr }
+#studio .author-pos { grid-template-columns:1fr 1fr auto }
+#studio #stopEditor details { margin:6px 0 12px }
+#studio #stopEditor details[open] { margin-bottom:24px }
+#studio .author-nav strong { font:700 18px var(--serif); margin-right:auto }
+#studio .author-nav button:last-child { color:var(--gold) }
+#studio .stop-list { display:flex; flex-wrap:wrap; gap:6px 12px; margin:7px 0 18px }
+#studio .stop-list button { padding:7px 11px; max-width:100%; overflow-wrap:anywhere; text-align:left; background:var(--wash); border-radius:2px }
+#studio .stop-list button::before { content:attr(data-order); margin-right:8px; font:14px Georgia,serif; opacity:.8 }
+#studio .stop-list [aria-current] { background:var(--jade); color:white }
+#studio .stop-pages { border-bottom:1px solid var(--rule); gap:24px }
+#studio .writing-page,#studio .author-quiz { display:grid; gap:16px; grid-template-columns:100%; padding-top:16px }
+#studio #writing-1 label:first-child textarea { min-height:170px }
+#studio .author-quiz { padding-top:0 }
+#studio .author-quiz button { justify-self:start }
+#studio #studioResult { margin-top:22px; padding-top:12px; border-top:1px solid var(--rule); color:var(--ink-soft); font-size:14px; overflow-wrap:anywhere }
+#studio #studioResult.invalid { color:var(--gold) }
+#studio .studio-save { margin:9px 0; gap:10px 20px }
+#studio #readStory,#studio #copySkill { background:var(--jade); color:white; padding:10px 16px; border-radius:3px }
+#studio #readStory { margin-left:auto; background:var(--gold) }
+#studio #saveStory { border:1px solid var(--rule); padding:9px 14px; border-radius:3px }
+@media(max-width:1040px) {
+  #studio { --edge:24px }
+  #studio #caseButtons button { font-size:15px; gap:8px }
 }
-#studio #stopEditor textarea {height:86px;}
-#studio :is(.author-names,.author-pos,.author-place) {display:grid; gap:8px; grid-template-columns:minmax(0,1fr) minmax(0,2fr); align-items:end;}
-#studio .author-pos {grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;}
-#studio .author-place {grid-template-columns:1fr 1fr 2fr;}
-#studio .author-nav {position:sticky; top:0; background:#fffdf6; padding:5px 0; gap:5px;}
-#studio button:disabled {opacity:.5; cursor:default;}
+@media(max-width:840px) {
+  #studio main { grid-template-columns:100% }
+  #studio .studio-intro { padding:22px var(--edge); border:0; background-size:cover }
+  #studio .studio-edit { padding-top:22px }
+  #studio .case-start { padding:8px 0 12px }
+  #studio #caseButtons { grid-template-columns:1fr 1fr; margin:8px 0 }
+  #studio #caseButtons button { grid-template-columns:1fr; padding:0 0 6px; text-align:center }
+  #studio #caseButtons img { height:72px }
+  #studio #caseButtons span { display:none }
+  #studio .studio-modes { margin:8px 0 }
+  #studio .studio-intro details { margin-top:6px }
+  #studio h2 { font-size:23px }
+}
 @media(max-width:550px) {
-  #studio .author-place {grid-template-columns:1fr 1fr;}
-  #studio .author-place label:last-child {grid-column:1 / -1;}
-  #studio #stopEditor {height:auto; overflow:visible; padding:0;}
-  #studio #stopEditor input, #studio #stopEditor textarea {font-size:16px;}
+  #studio { --edge:16px }
+  #studio :is(header,header strong,.studio-line,.studio-save,.stop-pages) { gap:8px }
+  #studio header { font-size:13px; padding-block:7px }
+  #studio header img { width:25px; height:25px }
+  #studio :is(button,a,select,summary) { font-size:13px; min-height:41px }
+  #studio :is(.author-names,.author-place,.author-pos) { gap:12px; grid-template-columns:1fr 1fr }
+  #studio .author-place label:last-child { grid-column:1/-1 }
+  #studio .author-pos a { grid-column:1/-1; justify-self:end; margin-top:-8px }
+  #studio .stop-pages { justify-content:space-between }
+  #studio #stopEditor>.author-names { grid-template-columns:1fr 1.8fr }
+  #studio #stopEditor>.author-names input { font-size:18px }
+  #studio :is(#saveStory,#readStory) { padding:8px }
+  #studio .studio-save { justify-content:space-between }
+  #studio #readStory { margin-left:0 }
+  #studio #draft { font-size:16px }
 }
-#studio #stopEditor input[type=number] {appearance:textfield;}
-#studio #stopEditor input::-webkit-inner-spin-button {appearance:none;}
-#studio #stopEditor label:focus-within {scroll-margin-top:56px;}
-#studio #stopEditor :is(input,textarea) {scroll-margin-top:60px;}
+
+#studio header strong:focus { outline:0 }
+#studio button:focus-visible,#studio summary:focus-visible { outline:2px solid var(--jade); outline-offset:2px }
+#studio .stop-list [aria-current]:hover { background:#174337; color:white }
+#studio .studio-line select { flex:0 1 260px; margin-right:auto }
+#studio .studio-line h2 { margin-right:6px }
+@media(min-width:841px) and (max-height:820px) {
+  #studio header { padding-block:6px }
+  #studio main { min-height:calc(100dvh - 51px) }
+  #studio .studio-intro { padding-block:24px 60px }
+  #studio .studio-edit { padding-block:18px }
+  #studio .studio-line { margin-bottom:4px; gap:12px; flex-wrap:nowrap }
+  #studio h2 { font-size:23px; white-space:nowrap }
+  #studio .editor-mode { margin-bottom:10px }
+  #studio #stopEditor details { margin:2px 0 }
+  #studio #stopEditor details[open] { margin-bottom:14px }
+  #studio .stop-list { margin:2px 0 8px }
+  #studio .writing-page { padding-top:9px; gap:8px }
+  #studio input { padding-block:3px }
+  #studio #studioResult { margin-top:12px; padding-top:7px }
+  #studio .studio-save { margin:6px 0 }
+}
+@media(max-width:840px) {
+  #studio .studio-line select { flex:1 1 120px }
+  #studio .studio-line h2 { width:100% }
+}
+@media(max-width:420px) {
+  #studio .studio-line select { flex-basis:100% }
+  #studio .studio-line { justify-content:start; gap:2px 18px }
+}
