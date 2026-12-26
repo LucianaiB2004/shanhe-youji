@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   ANCIENT_ROAD_FACTOR,
+  buildDeterministicAmapLinks,
   DeterministicAmapClient,
   mergeQianyuSpatialInsight,
   planDeterministicRouteStrategy,
@@ -75,6 +76,10 @@ async function main() {
         expectedProvince: ev.expectedProvince,
         expectedPoiId: ev.expectedPoiId,
       });
+
+      const { appTaxiUri } = buildDeterministicAmapLinks(resolvedPoi);
+      chapterQrFiles.set(join(qrOutDir, 'taxi-' + ev.id + '.svg'),
+        await QRCode.toString(appTaxiUri, { type: 'svg', margin: 4, width: 220 }));
 
       const liveBaseline = await client.scanNearbyByRadius(resolvedPoi.coordinates, {
         radiusMeters: 1000,

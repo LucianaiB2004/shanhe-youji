@@ -146,6 +146,22 @@ def verify_gallery_and_timeline(page, chapters):
     find('#reopenOvertureBtn').click()
 
 
+def point_query(link, path, coordinates, name):
+    url = urlsplit(link.get_attribute('href'))
+    assert (url.scheme, url.hostname, url.path) == ('https', 'uri.amap.com', path)
+    query = parse_qs(url.query)
+    assert query['coordinate'] == ['gaode']
+    assert link.get_attribute('target') == '_blank'
+    if path == '/marker':
+        assert query['name'] == [name]
+        pair = query['position'][0].split(',')
+    else:
+        pair = query['to'][0].split(',', 2)
+        assert pair.pop() == name
+    assert list(map(float, pair)) == coordinates
+    return query
+
+
 def verify_reader(page, chapters):
     find = page.locator
     page.goto(URL)
@@ -186,7 +202,23 @@ def verify_reader(page, chapters):
 
             page.click('#htab-radar')
             expect(find('.pair-bar')).to_have_count(10)
+            anchors = station['spatialInsight']['topNearbyPois']
+            expect(find('#nearbyAnchorList a')).to_have_count(len(anchors))
+            for i, poi in enumerate(anchors):
+                point_query(find('#nearbyAnchorList a').nth(i), '/marker', poi['coordinates'], poi['name'])
+            for link in find('.pbar-row > a, .pair-bar:first-child').all():
+                search = urlsplit(link.get_attribute('href'))
+                assert search.hostname == 'www.amap.com' and search.path == '/ssr/embed/search'
+                q = parse_qs(search.query)
+                assert q['radius'] == ['1000'] and q['keyword']
+                assert [float(q[k][0]) for k in ('lng', 'lat')] == station['coordinates']
             find('#compareStations button').last.click()
+            other = [e for e in chapter['events'] if e['id'] != station['id']][-1]
+            bars = find('.pair-bar + .pair-bar')
+            expect(bars).to_have_count(5)
+            for link in bars.all():
+                q = parse_qs(urlsplit(link.get_attribute('href')).query)
+                assert [float(q[k][0]) for k in ('lng', 'lat')] == other['coordinates']
             expect(find('.star-beacon.is-reference')).to_have_count(1)
             page.click('#toggleBenchmarkBtn')
             expect(find('.pair-bar')).to_have_count(5)
@@ -199,9 +231,24 @@ def verify_reader(page, chapters):
             page.wait_for_function("document.querySelector('#departQrCard img').naturalWidth > 0")
             expect(find('#visitPlace')).to_have_text(station['resolvedPoi']['name'])
             expect(find('#visitAddress')).to_contain_text(station['resolvedPoi']['address'])
-            actions = find('#dispatchActionGrid a')
+            actions = find('#dispatchActionGrid > *')
             expect(actions).to_have_count(3)
-            assert 'slon=' not in actions.nth(1).get_attribute('href')
+            name = station['resolvedPoi']['name']
+            query = point_query(actions.first, '/navigation', station['coordinates'], name)
+            assert 'from' not in query and query['mode'] == ['car']
+            for link in [actions.last, find('#visitPlace a'), find('#visitAddress a'), find('#deckDualPlace a')]:
+                point_query(link, '/marker', station['coordinates'], name)
+            if station.get('legFromPrev'):
+                query = point_query(find('#collisionGauge a'), '/navigation', station['coordinates'], name)
+                assert list(map(float, query['from'][0].split(',')[:2])) == chapter['events'][index - 1]['coordinates']
+            actions.nth(1).click()
+            expect(find('#tripDialog strong')).to_contain_text(name)
+            expect(find('#tripDialog img')).to_have_attribute('src', './assets/qr/taxi-' + station['id'] + '.svg')
+            page.wait_for_function("document.querySelector('#tripDialog img')?.naturalWidth > 0")
+            page.keyboard.press('Escape')
+            find('#departQrCard .cta-gold').click()
+            expect(find('#tripDialog .poi-item')).to_have_count(len(chapter['events']))
+            page.click('#tripDialog header button')
             page.click('#htab-story')
         chapter_quizzes = sum(1 for e in chapter['events'] if e.get('quiz'))
         expect(find('#medalCountText')).to_have_text(f'{chapter_quizzes}/{chapter_quizzes}')

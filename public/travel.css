@@ -1,0 +1,12 @@
+#tripDialog { padding:18px 22px 24px; max-width:420px; overflow-wrap:anywhere; }
+#tripDialog header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+#tripDialog h2 { font:700 19px var(--serif); }
+#tripDialog button { min-height:42px; }
+#tripDialog img, #tripDialog > a, #tripDialog > button { display:block; margin:14px auto; text-align:center; }
+#tripDialog img { background:white; padding:8px; max-width:100%; height:auto; }
+#tripDialog p { color:var(--ink-soft); margin:8px 0; }
+#tripDialog strong { display:block; user-select:text; }
+#tripDialog .cta-gold, #departQrCard .cta-gold { margin-block:12px; }
+#tripDialog::backdrop { background:#14292099; }
+#departQrCard .qr-holo-box { flex:none; }
+.dispatch-tile { min-height:44px; }

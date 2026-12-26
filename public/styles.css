@@ -493,7 +493,7 @@ details p { margin: 8px 0 4px; }
   text-decoration: none;
 }
 .challenge-btn .mono, .poi-item .mono { flex: none; font-size: 13px; }
-.challenge-btn:hover, .dispatch-tile:hover, .compare-stations button:hover { background: var(--wash); }
+a.poi-item:hover, .pair-bar:hover, .challenge-btn:hover, .dispatch-tile:hover, .compare-stations button:hover { background: var(--wash); }
 .challenge-btn.is-right, .challenge-exp { background: #e6efe4; color: var(--jade); border-color: #4d7f6c; }
 .challenge-exp { margin-top: 12px; padding: 12px; font-size: 14px; }
 .challenge-btn.is-wrong { background: #f7e8da; color: var(--gold); border-color: var(--gold); }
@@ -513,7 +513,7 @@ details p { margin: 8px 0 4px; }
 .radar-legend span + span::before { background: var(--jade); }
 .pbar-row, .pair-bar { display: grid; grid-template-columns: 86px 1fr; gap: 8px; align-items: center; font-size: 14px; }
 .pbar-row { margin-bottom: 10px; }
-.pair-bar { grid-template-columns: 1fr 32px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pair-bar { min-height:28px; grid-template-columns: 1fr 32px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; }
 .pair-bar i, .pair-bar b { display: block; height: 6px; background: var(--wash); }
 .pair-bar b { background: var(--gold); }
 .pair-bar + .pair-bar b { background: var(--jade); }
@@ -763,3 +763,6 @@ body:has(#gallery[open]) { overflow: hidden; }
 }
 #visitPlace { font-weight:650; color:var(--jade); }
 #visitAddress { margin:2px 0 14px; }
+
+a.poi-item::after { content:"→"; color:var(--jade); }
+a.poi-item .mono { margin-left:auto; }

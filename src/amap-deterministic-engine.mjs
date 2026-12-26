@@ -423,7 +423,10 @@ export class DeterministicAmapClient {
           if (c > 0) costs.push(c);
         }
         if ((cat.key === 'cultureAndRelics' || cat.key === 'teaAndCafe') && topNearbyPois.length < 6) {
+          const point = normalized(poi.location);
           topNearbyPois.push({
+            poiId: sanitizeString(poi.id),
+            coordinates: point.valid ? point.coordinates : null,
             name: sanitizeString(poi.name),
             category: cat.key === 'cultureAndRelics' ? '文旅古迹/展馆' : '茶馆/咖啡新消费',
             distanceMeters: sanitizeNullableNumber(poi.distance),
